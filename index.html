@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>İşletme Cepte</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1421;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:24px 20px;background:#111d30;border-bottom:1px solid #27364c}
+.brand{font-size:23px;font-weight:800}
+.brand span{color:#38d39f}
+header p{color:#91a2b9;font-size:13px;margin-bottom:0}
+main{max-width:850px;margin:auto;padding:20px}
+h2{font-size:19px;margin:24px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#172438;border:1px solid #263951;border-radius:15px;padding:17px}
+.card small{color:#9aabc0;font-size:12px}
+.amount{font-size:23px;font-weight:800;margin-top:10px;word-break:break-word}
+.green{color:#38d39f}.red{color:#ff7777}.blue{color:#72aaff}
+.panel{background:#172438;border:1px solid #263951;border-radius:15px;padding:17px;margin-top:16px}
+label{display:block;color:#a9b8ca;font-size:13px;margin:13px 0 7px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #394b63;background:#101a2a;color:white;font-size:16px}
+button{border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
+.add{width:100%;background:#25bd8c;color:#061a14;margin-top:17px}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+.tab{background:#24344a;color:#dce6f3;flex:1;min-width:90px}
+.tab.active{background:#25bd8c;color:#061a14}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #304056}
+.item:last-child{border:0}
+.item small{display:block;color:#9aabc0;margin-top:5px}
+.delete{background:#47232c;color:#ffaaaa;padding:9px 11px}
+.empty{text-align:center;color:#9aabc0;padding:24px 5px}
+footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">İşletme <span>Cepte</span></div>
+ <p>İşletmenizin finansal kontrolü cebinizde.</p>
+</header>
+<main>
+ <h2>Finansal Özet</h2>
+ <section class="grid">
+  <div class="card"><small>Toplam Gelir</small><div class="amount green" id="income">0,00 ₺</div></div>
+  <div class="card"><small>Toplam Gider</small><div class="amount red" id="expense">0,00 ₺</div></div>
+  <div class="card"><small>Net Kâr</small><div class="amount blue" id="profit">0,00 ₺</div></div>
+  <div class="card"><small>İşlem Sayısı</small><div class="amount" id="count">0</div></div>
+ </section>
+
+ <div class="panel">
+  <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
+  <form id="entryForm">
+   <label>İşlem türü</label>
+   <select id="type">
+    <option value="income">Gelir</option>
+    <option value="expense">Gider</option>
+   </select>
+   <label>Açıklama</label>
+   <input id="description" placeholder="Örn. Ürün satışı" maxlength="80" required>
+   <label>Tutar (₺)</label>
+   <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 1500" required>
+   <label>Tarih</label>
+   <input id="date" type="date" required>
+   <label>Kategori</label>
+   <select id="category">
+    <option>Satış</option>
+    <option>Hizmet</option>
+    <option>Personel</option>
+    <option>Kira</option>
+    <option>Fatura</option>
+    <option>Malzeme</option>
+    <option>Ulaşım</option>
+    <option>Diğer</option>
+   </select>
+   <button class="add" type="submit">+ İşlemi Kaydet</button>
+  </form>
+ </div>
+
+ <h2>İşlem Geçmişi</h2>
+ <div class="tabs">
+  <button class="tab active" data-filter="all">Tümü</button>
+  <button class="tab" data-filter="income">Gelirler</button>
+  <button class="tab" data-filter="expense">Giderler</button>
+ </div>
+ <div class="panel" id="records">
+  <div class="empty">Henüz işlem kaydı yok.</div>
+ </div>
+</main>
+<footer>İşletme Cepte · Finansal yönetim paneli</footer>
+
+<script>
+const money = n => new Intl.NumberFormat("tr-TR",{
+ style:"currency",currency:"TRY"
+}).format(n);
+
+const today = new Date().toLocaleDateString("en-CA");
+document.getElementById("date").value = today;
+
+let records = [];
+try {
+ records = JSON.parse(localStorage.getItem("isletmeCepteRecords") || "[]");
+ if(!Array.isArray(records)) records=[];
+} catch(e) { records=[]; }
+
+let filter="all";
+
+function save(){
+ try {
+  localStorage.setItem("isletmeCepteRecords",JSON.stringify(records));
+ } catch(e) {
+  alert("Kayıt saklanamadı. Tarayıcı depolama alanını kontrol et.");
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function render(){
+ const income=records.filter(r=>r.type==="income")
+  .reduce((s,r)=>s+r.amount,0);
+ const expense=records.filter(r=>r.type==="expense")
+  .reduce((s,r)=>s+r.amount,0);
+
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expense").textContent=money(expense);
+ document.getElementById("profit").textContent=money(income-expense);
+ document.getElementById("profit").className=
+  "amount "+(income-expense>=0?"green":"red");
+ document.getElementById("count").textContent=records.length;
+
+ const list=document.getElementById("records");
+ const shown=records.filter(r=>filter==="all"||r.type===filter);
+
+ if(!shown.length){
+  list.innerHTML='<div class="empty">Bu bölümde henüz kayıt bulunmuyor.</div>';
+  return;
+ }
+
+ list.innerHTML=shown.slice().reverse().map(r=>`
+  <div class="item">
+   <div>
+    <strong>${escapeHTML(r.description)}</strong>
+    <small>${escapeHTML(r.date)} · ${escapeHTML(r.category)}</small>
+   </div>
+   <div style="text-align:right">
+    <strong class="${r.type==="income"?"green":"red"}">
+     ${r.type==="income"?"+":"-"}${money(r.amount)}
+    </strong>
+    <br><button class="delete" data-delete="${escapeHTML(r.id)}">Sil</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+document.getElementById("entryForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const description=document.getElementById("description").value.trim();
+ const amount=Number(document.getElementById("amount").value);
+ const date=document.getElementById("date").value;
+
+ if(!description||!Number.isFinite(amount)||amount<=0||!date){
+  alert("Lütfen geçerli bilgileri gir.");
+  return;
+ }
+
+ records.push({
+  id:Date.now().toString()+"-"+Math.random().toString(36).slice(2),
+  type:document.getElementById("type").value,
+  description,
+  amount,
+  date,
+  category:document.getElementById("category").value
+ });
+
+ save();
+ e.target.reset();
+ document.getElementById("date").value=today;
+ render();
+});
+
+document.querySelector(".tabs").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-filter]");
+ if(!btn)return;
+ filter=btn.dataset.filter;
+ document.querySelectorAll(".tab").forEach(b=>
+  b.classList.toggle("active",b===btn)
+ );
+ render();
+});
+
+document.getElementById("records").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-delete]");
+ if(!btn)return;
+ if(!confirm("Bu işlemi silmek istiyor musun?"))return;
+ records=records.filter(r=>r.id!==btn.dataset.delete);
+ save();
+ render();
+});
+
+render();
+</script>
+</body>
+</html>
