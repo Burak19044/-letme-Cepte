@@ -5,338 +5,75 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
-<title>İşletme Cepte | Finans Yönetimi</title>
-
+<title>İşletme Cepte | İşletme Yönetimi</title>
 <style>
 *{box-sizing:border-box}
-:root{
- --bg:#0b1220;
- --surface:#121e30;
- --surface2:#192941;
- --border:#293d56;
- --text:#f1f5f9;
- --muted:#91a3ba;
- --green:#38d9a6;
- --red:#ff777f;
- --blue:#79aaff;
-}
-body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-}
-header{
- padding:25px 20px;
- background:linear-gradient(125deg,#142943,#101a2c 65%,#102b32);
- border-bottom:1px solid var(--border);
-}
-.header-inner{
- max-width:1000px;
- margin:auto;
- display:flex;
- align-items:center;
- gap:14px;
-}
-.logo{
- width:48px;
- height:48px;
- flex-shrink:0;
- border-radius:15px;
- background:linear-gradient(135deg,#42e2b1,#159d81);
- display:flex;
- align-items:center;
- justify-content:center;
- color:#06271e;
- font-weight:900;
- font-size:18px;
- box-shadow:0 6px 22px #20c99b35;
-}
-.brand{
- font-size:24px;
- font-weight:850;
- letter-spacing:-1px;
-}
+:root{--bg:#0b1220;--surface:#121e30;--surface2:#192941;--border:#293d56;--text:#f1f5f9;--muted:#91a3ba;--green:#38d9a6;--red:#ff777f;--blue:#79aaff}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{padding:25px 20px;background:linear-gradient(125deg,#142943,#101a2c 65%,#102b32);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1000px;margin:auto;display:flex;align-items:center;gap:14px}
+.logo,.auth-logo{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#42e2b1,#159d81);color:#06271e;font-weight:900}
+.logo{width:48px;height:48px;border-radius:15px;font-size:18px}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1px}
 .brand span{color:var(--green)}
-header p{
- color:var(--muted);
- font-size:13px;
- margin:5px 0 0;
-}
-main{
- max-width:1000px;
- margin:auto;
- padding:22px 18px 40px;
-}
-h2{
- font-size:19px;
- letter-spacing:-.3px;
- margin:25px 0 15px;
-}
-.section-subtitle{
- color:var(--muted);
- font-size:13px;
- margin-top:-9px;
- margin-bottom:17px;
-}
-.panel{
- background:linear-gradient(145deg,#17263b,#111d2e);
- border:1px solid var(--border);
- border-radius:18px;
- padding:20px;
- margin-top:17px;
- box-shadow:0 10px 30px #00000018;
-}
-.auth-wrap{
- max-width:480px;
- margin:40px auto;
-}
-.auth-panel{
- padding:27px;
-}
-.auth-logo{
- width:58px;
- height:58px;
- border-radius:18px;
- display:flex;
- align-items:center;
- justify-content:center;
- background:linear-gradient(135deg,#42e2b1,#159d81);
- color:#06271e;
- font-size:22px;
- font-weight:900;
- margin-bottom:19px;
-}
-.auth-title{
- font-size:24px;
- font-weight:800;
- letter-spacing:-.7px;
- margin:0 0 7px;
-}
-.auth-description{
- color:var(--muted);
- font-size:13px;
- line-height:1.6;
- margin:0 0 20px;
-}
-label{
- display:block;
- color:#b4c3d5;
- font-size:13px;
- font-weight:600;
- margin:15px 0 8px;
-}
-input,select{
- width:100%;
- min-height:48px;
- padding:13px 14px;
- border-radius:11px;
- border:1px solid #354a65;
- background:#0c1728;
- color:white;
- font-size:15px;
- outline:none;
-}
-input:focus,select:focus{
- border-color:var(--green);
- box-shadow:0 0 0 3px #38d9a61a;
-}
+header p{color:var(--muted);font-size:13px;margin:5px 0 0}
+main{max-width:1000px;margin:auto;padding:22px 18px 40px}
+h2{font-size:19px;letter-spacing:-.3px;margin:25px 0 15px}
+.section-subtitle{color:var(--muted);font-size:13px;margin-top:-9px;margin-bottom:17px}
+.panel{background:linear-gradient(145deg,#17263b,#111d2e);border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:17px;box-shadow:0 10px 30px #00000018}
+.auth-wrap{max-width:480px;margin:40px auto}
+.auth-panel{padding:27px}
+.auth-logo{width:58px;height:58px;border-radius:18px;font-size:22px;margin-bottom:19px}
+.auth-title{font-size:24px;font-weight:800;letter-spacing:-.7px;margin:0 0 7px}
+.auth-description{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px}
+label{display:block;color:#b4c3d5;font-size:13px;font-weight:600;margin:15px 0 8px}
+input,select{width:100%;min-height:48px;padding:13px 14px;border-radius:11px;border:1px solid #354a65;background:#0c1728;color:white;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #38d9a61a}
 input::placeholder{color:#657991}
-button{
- border:0;
- border-radius:11px;
- padding:13px 16px;
- font-size:14px;
- font-weight:750;
- cursor:pointer;
- transition:transform .15s,opacity .15s;
-}
+button{border:0;border-radius:11px;padding:13px 16px;font-size:14px;font-weight:750;cursor:pointer;transition:transform .15s,opacity .15s}
 button:active{transform:scale(.98)}
-.add{
- width:100%;
- min-height:49px;
- margin-top:18px;
- background:linear-gradient(135deg,#42e2b1,#1ba981);
- color:#06271e;
-}
-.auth-secondary{
- width:100%;
- margin-top:10px;
- background:#263950;
- color:#e5edf7;
- min-height:47px;
-}
-#authMessage{
- color:var(--muted);
- font-size:13px;
- line-height:1.5;
- overflow-wrap:anywhere;
- margin:16px 0 0;
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;
-}
-.card{
- min-width:0;
- background:linear-gradient(145deg,#1a2c43,#142238);
- border:1px solid #2b405b;
- border-radius:17px;
- padding:19px;
- position:relative;
- overflow:hidden;
-}
-.card:after{
- content:"";
- position:absolute;
- width:70px;
- height:70px;
- border-radius:50%;
- background:#ffffff08;
- right:-25px;
- top:-25px;
-}
-.card small{
- color:var(--muted);
- font-size:12px;
- font-weight:600;
-}
-.amount{
- font-size:22px;
- font-weight:850;
- margin-top:12px;
- letter-spacing:-.6px;
- overflow-wrap:anywhere;
-}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.blue{color:var(--blue)}
-.card-icon{
- font-size:18px;
- margin-bottom:13px;
-}
-#accountBar{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
- padding:14px 17px;
-}
-.account-info{
- display:flex;
- align-items:center;
- gap:10px;
- min-width:0;
-}
-.account-icon{
- width:36px;
- height:36px;
- flex-shrink:0;
- border-radius:12px;
- background:#263d56;
- display:flex;
- align-items:center;
- justify-content:center;
-}
-#accountEmail{
- color:#c3d0df;
- font-size:13px;
- overflow-wrap:anywhere;
-}
-.logout{
- background:#482630;
- color:#ffb0b5;
- padding:11px 15px;
-}
-form{margin:0}
-.tabs{
- display:flex;
- gap:8px;
- margin:17px 0;
-}
-.tab{
- flex:1;
- min-width:0;
- background:#22334a;
- color:#dce6f3;
- min-height:43px;
-}
-.tab.active{
- background:var(--green);
- color:#06271e;
-}
-.item{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- padding:16px 2px;
- border-bottom:1px solid #2b3c52;
-}
+.add{width:100%;min-height:49px;margin-top:18px;background:linear-gradient(135deg,#42e2b1,#1ba981);color:#06271e}
+.auth-secondary{width:100%;margin-top:10px;background:#263950;color:#e5edf7;min-height:47px}
+#authMessage{color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:16px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{min-width:0;background:linear-gradient(145deg,#1a2c43,#142238);border:1px solid #2b405b;border-radius:17px;padding:19px;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:#ffffff08;right:-25px;top:-25px}
+.card small{color:var(--muted);font-size:12px;font-weight:600}
+.amount{font-size:22px;font-weight:850;margin-top:12px;letter-spacing:-.6px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.card-icon{font-size:18px;margin-bottom:13px}
+#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 17px}
+.account-info{display:flex;align-items:center;gap:10px;min-width:0}
+.account-icon{width:36px;height:36px;flex-shrink:0;border-radius:12px;background:#263d56;display:flex;align-items:center;justify-content:center}
+#accountEmail{color:#c3d0df;font-size:13px;overflow-wrap:anywhere}
+.logout{background:#482630;color:#ffb0b5;padding:11px 15px}
+.tabs{display:flex;gap:8px;margin:17px 0;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;background:#22334a;color:#dce6f3;min-height:43px}
+.tab.active{background:var(--green);color:#06271e}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px;border-bottom:1px solid #2b3c52}
 .item:last-child{border:0}
 .item strong{font-size:14px}
-.item small{
- display:block;
- color:var(--muted);
- margin-top:6px;
- font-size:12px;
-}
-.item-right{
- text-align:right;
- flex-shrink:0;
-}
-.delete{
- background:#482630;
- color:#ffb0b5;
- padding:8px 12px;
- font-size:12px;
- margin-top:7px;
-}
-.empty{
- text-align:center;
- color:var(--muted);
- padding:27px 5px;
- font-size:13px;
-}
-footer{
- text-align:center;
- color:#71839a;
- padding:28px 12px;
- font-size:12px;
- border-top:1px solid #1b2a3d;
-}
+.item small{display:block;color:var(--muted);margin-top:6px;font-size:12px}
+.item-right{text-align:right;flex-shrink:0}
+.delete{background:#482630;color:#ffb0b5;padding:8px 12px;font-size:12px;margin-top:7px}
+.secondary{background:#263950;color:#e5edf7;padding:9px 12px;font-size:12px;margin-top:7px}
+.empty{text-align:center;color:var(--muted);padding:27px 5px;font-size:13px}
+.employee-status{font-size:11px;color:var(--green);margin-top:5px}
+.inactive{color:#ffb0b5}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-title-row h2{margin:25px 0 15px}
+footer{text-align:center;color:#71839a;padding:28px 12px;font-size:12px;border-top:1px solid #1b2a3d}
 [hidden]{display:none!important}
-@media(min-width:650px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .amount{font-size:23px}
-}
-@media(max-width:420px){
- header{padding:20px 15px}
- main{padding:15px 12px 30px}
- .brand{font-size:22px}
- .panel{padding:16px}
- .auth-panel{padding:22px}
- .card{padding:14px}
- .amount{font-size:19px}
- .item{gap:7px}
- .item strong{font-size:13px}
-}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.amount{font-size:23px}}
+@media(max-width:420px){header{padding:20px 15px}main{padding:15px 12px 30px}.brand{font-size:22px}.panel{padding:16px}.auth-panel{padding:22px}.card{padding:14px}.amount{font-size:19px}.item{gap:7px}.item strong{font-size:13px}}
 </style>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
-
 <header>
  <div class="header-inner">
   <div class="logo">İC</div>
-  <div>
-   <div class="brand">İşletme <span>Cepte</span></div>
-   <p>İşletmenizin finansal kontrolü cebinizde.</p>
-  </div>
+  <div><div class="brand">İşletme <span>Cepte</span></div><p>İşletmenizin finansal kontrolü cebinizde.</p></div>
  </div>
 </header>
 
@@ -344,507 +81,433 @@ footer{
  <div class="panel auth-panel">
   <div class="auth-logo">İC</div>
   <h1 class="auth-title">İşletmenize hoş geldiniz</h1>
-  <p class="auth-description">
-   Gelirlerinizi, giderlerinizi ve işletmenizin finansal durumunu
-   tek bir yerden kolayca yönetin.
-  </p>
-
+  <p class="auth-description">Gelirlerinizi, giderlerinizi ve çalışanlarınızı tek bir yerden yönetin.</p>
   <label for="authEmail">E-posta adresi</label>
   <input id="authEmail" type="email" placeholder="ornek@email.com" autocomplete="email">
-
   <label for="authPassword">Şifre</label>
   <input id="authPassword" type="password" placeholder="Şifrenizi girin" autocomplete="current-password">
-
   <button id="signInBtn" class="add">Giriş Yap</button>
   <button id="signUpBtn" class="auth-secondary">Yeni Hesap Oluştur</button>
-
   <p id="authMessage"></p>
  </div>
 </section>
 
 <main id="appMain" hidden>
-
  <div class="panel" id="accountBar">
-  <div class="account-info">
-   <div class="account-icon">👤</div>
-   <span id="accountEmail"></span>
-  </div>
+  <div class="account-info"><div class="account-icon">👤</div><span id="accountEmail"></span></div>
   <button id="signOutBtn" class="logout">Çıkış Yap</button>
  </div>
 
  <h2>Finansal Özet</h2>
  <p class="section-subtitle">İşletmenizin güncel finansal durumu.</p>
-
  <section class="grid">
-  <div class="card">
-   <div class="card-icon">↗️</div>
-   <small>Toplam Gelir</small>
-   <div class="amount green" id="income">0,00 ₺</div>
-  </div>
-  <div class="card">
-   <div class="card-icon">↘️</div>
-   <small>Toplam Gider</small>
-   <div class="amount red" id="expense">0,00 ₺</div>
-  </div>
-  <div class="card">
-   <div class="card-icon">◆</div>
-   <small>Net Kâr</small>
-   <div class="amount blue" id="profit">0,00 ₺</div>
-  </div>
-  <div class="card">
-   <div class="card-icon">▤</div>
-   <small>İşlem Sayısı</small>
-   <div class="amount" id="count">0</div>
-  </div>
+  <div class="card"><div class="card-icon">↗️</div><small>Toplam Gelir</small><div class="amount green" id="income">0,00 ₺</div></div>
+  <div class="card"><div class="card-icon">↘️</div><small>Toplam Gider</small><div class="amount red" id="expense">0,00 ₺</div></div>
+  <div class="card"><div class="card-icon">◆</div><small>Net Kâr</small><div class="amount blue" id="profit">0,00 ₺</div></div>
+  <div class="card"><div class="card-icon">▤</div><small>İşlem Sayısı</small><div class="amount" id="count">0</div></div>
  </section>
 
- <div class="panel">
-  <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
-  <p class="section-subtitle">Gelir veya gider kaydınızı oluşturun.</p>
-
-  <form id="entryForm">
-   <label for="type">İşlem türü</label>
-   <select id="type">
-    <option value="income">Gelir</option>
-    <option value="expense">Gider</option>
-   </select>
-
-   <label for="description">Açıklama</label>
-   <input id="description" placeholder="Örn. Ürün satışı" maxlength="80" required>
-
-   <label for="amount">Tutar (₺)</label>
-   <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 1500" required>
-
-   <label for="date">Tarih</label>
-   <input id="date" type="date" required>
-
-   <label for="category">Kategori</label>
-   <select id="category">
-    <option>Satış</option>
-    <option>Hizmet</option>
-    <option>Personel</option>
-    <option>Kira</option>
-    <option>Fatura</option>
-    <option>Malzeme</option>
-    <option>Ulaşım</option>
-    <option>Diğer</option>
-   </select>
-
-   <button class="add" type="submit">+ İşlemi Kaydet</button>
-  </form>
+ <div class="tabs main-tabs">
+  <button class="tab active" data-page="finance">Finans</button>
+  <button class="tab" data-page="employees">Çalışanlar</button>
+  <button class="tab" data-page="salaries">Maaş Takibi</button>
  </div>
 
- <h2>İşlem Geçmişi</h2>
- <p class="section-subtitle">Kaydettiğiniz gelir ve gider hareketleri.</p>
+ <section id="financePage">
+  <div class="panel">
+   <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
+   <p class="section-subtitle">Gelir veya gider kaydınızı oluşturun.</p>
+   <form id="entryForm">
+    <label for="type">İşlem türü</label>
+    <select id="type"><option value="income">Gelir</option><option value="expense">Gider</option></select>
+    <label for="description">Açıklama</label>
+    <input id="description" placeholder="Örn. Ürün satışı" maxlength="80" required>
+    <label for="amount">Tutar (₺)</label>
+    <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 1500" required>
+    <label for="date">Tarih</label>
+    <input id="date" type="date" required>
+    <label for="category">Kategori</label>
+    <select id="category"><option>Satış</option><option>Hizmet</option><option>Personel</option><option>Kira</option><option>Fatura</option><option>Malzeme</option><option>Ulaşım</option><option>Diğer</option></select>
+    <button class="add" type="submit">+ İşlemi Kaydet</button>
+   </form>
+  </div>
+  <h2>İşlem Geçmişi</h2>
+  <p class="section-subtitle">Kaydettiğiniz gelir ve gider hareketleri.</p>
+  <div class="tabs record-tabs">
+   <button class="tab active" data-filter="all">Tümü</button>
+   <button class="tab" data-filter="income">Gelirler</button>
+   <button class="tab" data-filter="expense">Giderler</button>
+  </div>
+  <div class="panel" id="records"><div class="empty">Henüz işlem kaydı yok.</div></div>
+ </section>
 
- <div class="tabs">
-  <button class="tab active" data-filter="all">Tümü</button>
-  <button class="tab" data-filter="income">Gelirler</button>
-  <button class="tab" data-filter="expense">Giderler</button>
- </div>
+ <section id="employeesPage" hidden>
+  <h2>Çalışan Yönetimi</h2>
+  <p class="section-subtitle">Çalışanlarınızı ve aylık maaş bilgilerini yönetin.</p>
+  <div class="grid">
+   <div class="card"><small>Toplam Çalışan</small><div class="amount" id="employeeCount">0</div></div>
+   <div class="card"><small>Aktif Çalışan</small><div class="amount green" id="activeEmployeeCount">0</div></div>
+  </div>
+  <div class="panel">
+   <h2 style="margin-top:0">Yeni Çalışan Ekle</h2>
+   <form id="employeeForm">
+    <label for="employeeName">Ad soyad</label>
+    <input id="employeeName" maxlength="100" placeholder="Çalışanın adı soyadı" required>
+    <label for="employeeRole">Görevi</label>
+    <input id="employeeRole" maxlength="80" placeholder="Örn. Kasiyer, aşçı, satış personeli" required>
+    <label for="employeePhone">Telefon (isteğe bağlı)</label>
+    <input id="employeePhone" type="tel" maxlength="30" placeholder="05XX XXX XX XX">
+    <label for="employeeSalary">Aylık maaş (₺)</label>
+    <input id="employeeSalary" type="number" min="0" step="0.01" placeholder="Örn. 25000" required>
+    <label for="employeeStart">İşe giriş tarihi</label>
+    <input id="employeeStart" type="date">
+    <button class="add" type="submit">+ Çalışanı Kaydet</button>
+   </form>
+  </div>
+  <h2>Çalışan Listesi</h2>
+  <div class="panel" id="employeeList"><div class="empty">Henüz çalışan eklenmedi.</div></div>
+ </section>
 
- <div class="panel" id="records">
-  <div class="empty">Henüz işlem kaydı yok.</div>
- </div>
+ <section id="salariesPage" hidden>
+  <h2>Maaş ve Ödeme Takibi</h2>
+  <p class="section-subtitle">Çalışan maaşlarını ve yapılan ödemeleri takip edin.</p>
+  <div class="grid">
+   <div class="card"><small>Toplam Maaş Ödemesi</small><div class="amount green" id="salaryTotal">0,00 ₺</div></div>
+   <div class="card"><small>Ödeme Kaydı</small><div class="amount" id="salaryCount">0</div></div>
+  </div>
+  <div class="panel">
+   <h2 style="margin-top:0">Maaş Ödemesi Ekle</h2>
+   <form id="salaryForm">
+    <label for="salaryEmployee">Çalışan</label>
+    <select id="salaryEmployee" required><option value="">Önce çalışan ekleyin</option></select>
+    <label for="salaryAmount">Ödenen tutar (₺)</label>
+    <input id="salaryAmount" type="number" min="0.01" step="0.01" placeholder="Örn. 25000" required>
+    <label for="salaryDate">Ödeme tarihi</label>
+    <input id="salaryDate" type="date" required>
+    <label for="salaryNote">Not (isteğe bağlı)</label>
+    <input id="salaryNote" maxlength="150" placeholder="Örn. Aralık ayı maaşı">
+    <button class="add" type="submit">+ Maaş Ödemesini Kaydet</button>
+   </form>
+   <p class="section-subtitle" style="margin:14px 0 0">Kaydedilen maaş ödemesi otomatik olarak giderlere eklenir.</p>
+  </div>
+  <h2>Ödeme Geçmişi</h2>
+  <div class="panel" id="salaryList"><div class="empty">Henüz maaş ödemesi yok.</div></div>
+ </section>
 </main>
 
-<footer>
- <strong>İşletme Cepte</strong> · Finansal yönetim paneli
-</footer>
+<footer><strong>İşletme Cepte</strong> · İşletme yönetim paneli</footer>
 
 <script>
-const SUPABASE_URL = "https://ownwvicgdqfuzztneypm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-";
+const SUPABASE_URL="https://ownwvicgdqfuzztneypm.supabase.co";
+const SUPABASE_KEY="sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(n);
+const today=new Date().toLocaleDateString("en-CA");
+document.getElementById("date").value=today;
+document.getElementById("salaryDate").value=today;
+const LOCAL_KEY="isletmeCepteRecords";
+let records=[],employees=[],salaryPayments=[],filter="all",currentUser=null,busy=false;
+const authPanel=document.getElementById("authPanel");
+const appMain=document.getElementById("appMain");
+const authMessage=document.getElementById("authMessage");
 
-const supabaseClient = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-const money = n => new Intl.NumberFormat("tr-TR",{
- style:"currency",
- currency:"TRY"
-}).format(n);
-
-const today = new Date().toLocaleDateString("en-CA");
-document.getElementById("date").value = today;
-
-const LOCAL_KEY = "isletmeCepteRecords";
-
-let records = [];
-let filter = "all";
-let currentUser = null;
-let busy = false;
-
-const authPanel = document.getElementById("authPanel");
-const appMain = document.getElementById("appMain");
-const authMessage = document.getElementById("authMessage");
-
-function makeLocalId(){
- return Date.now().toString()+"-"+Math.random().toString(36).slice(2);
-}
-
-function showMessage(message){
- authMessage.textContent = message;
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- })[c]);
-}
+function makeLocalId(){return Date.now().toString()+"-"+Math.random().toString(36).slice(2)}
+function showMessage(message){authMessage.textContent=message}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 function render(){
- const income = records
-  .filter(r=>r.type==="income")
-  .reduce((s,r)=>s+Number(r.amount),0);
+ const income=records.filter(r=>r.type==="income").reduce((s,r)=>s+Number(r.amount),0);
+ const expense=records.filter(r=>r.type==="expense").reduce((s,r)=>s+Number(r.amount),0);
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expense").textContent=money(expense);
+ document.getElementById("profit").textContent=money(income-expense);
+ document.getElementById("profit").className="amount "+(income-expense>=0?"green":"red");
+ document.getElementById("count").textContent=records.length;
+ const list=document.getElementById("records");
+ const shown=records.filter(r=>filter==="all"||r.type===filter);
+ if(!shown.length){list.innerHTML='<div class="empty">Bu bölümde henüz kayıt bulunmuyor.</div>';return}
+ list.innerHTML=shown.slice().reverse().map(r=>`
+  <div class="item"><div><strong>${escapeHTML(r.description)}</strong><small>${escapeHTML(r.date)} · ${escapeHTML(r.category)}</small></div>
+  <div class="item-right"><strong class="${r.type==="income"?"green":"red"}">${r.type==="income"?"+":"-"}${money(r.amount)}</strong><br>
+  ${String(r.local_id||"").startsWith("salary-")?'<small>Maaş kaydı</small>':`<button class="delete" data-delete="${escapeHTML(r.id)}">Sil</button>`}</div></div>`).join("");
+}
 
- const expense = records
-  .filter(r=>r.type==="expense")
-  .reduce((s,r)=>s+Number(r.amount),0);
-
- document.getElementById("income").textContent = money(income);
- document.getElementById("expense").textContent = money(expense);
- document.getElementById("profit").textContent = money(income-expense);
-
- document.getElementById("profit").className =
-  "amount "+(income-expense>=0?"green":"red");
-
- document.getElementById("count").textContent = records.length;
-
- const list = document.getElementById("records");
- const shown = records.filter(r=>filter==="all"||r.type===filter);
-
- if(!shown.length){
-  list.innerHTML='<div class="empty">Bu bölümde henüz kayıt bulunmuyor.</div>';
-  return;
+function renderEmployees(){
+ const active=employees.filter(e=>e.is_active);
+ document.getElementById("employeeCount").textContent=employees.length;
+ document.getElementById("activeEmployeeCount").textContent=active.length;
+ const list=document.getElementById("employeeList");
+ if(!employees.length){list.innerHTML='<div class="empty">Henüz çalışan eklenmedi.</div>'}
+ else{
+  list.innerHTML=employees.map(e=>`
+   <div class="item"><div><strong>${escapeHTML(e.name)}</strong><small>${escapeHTML(e.role)} · ${money(e.monthly_salary)} / ay</small>
+   ${e.phone?`<small>${escapeHTML(e.phone)}</small>`:""}
+   ${e.start_date?`<small>İşe giriş: ${escapeHTML(e.start_date)}</small>`:""}
+   <div class="employee-status ${e.is_active?"":"inactive"}">${e.is_active?"Aktif":"Pasif"}</div></div>
+   <div class="item-right"><button class="secondary" data-toggle-employee="${e.id}">${e.is_active?"Pasife Al":"Aktifleştir"}</button></div></div>`).join("");
  }
+ const select=document.getElementById("salaryEmployee");
+ const previous=select.value;
+ const choices=active;
+ select.innerHTML=choices.length?'<option value="">Çalışan seçin</option>'+choices.map(e=>`<option value="${e.id}">${escapeHTML(e.name)}</option>`).join(""):'<option value="">Önce aktif çalışan ekleyin</option>';
+ if(choices.some(e=>e.id===previous))select.value=previous;
+}
 
- list.innerHTML = shown.slice().reverse().map(r=>`
-  <div class="item">
-   <div>
-    <strong>${escapeHTML(r.description)}</strong>
-    <small>${escapeHTML(r.date)} · ${escapeHTML(r.category)}</small>
-   </div>
-   <div class="item-right">
-    <strong class="${r.type==="income"?"green":"red"}">
-     ${r.type==="income"?"+":"-"}${money(r.amount)}
-    </strong>
-    <br>
-    <button class="delete" data-delete="${escapeHTML(r.id)}">Sil</button>
-   </div>
-  </div>
- `).join("");
+function renderSalaries(){
+ document.getElementById("salaryTotal").textContent=money(salaryPayments.reduce((s,p)=>s+Number(p.amount),0));
+ document.getElementById("salaryCount").textContent=salaryPayments.length;
+ const list=document.getElementById("salaryList");
+ if(!salaryPayments.length){list.innerHTML='<div class="empty">Henüz maaş ödemesi yok.</div>';return}
+ list.innerHTML=salaryPayments.map(p=>{
+  const emp=employees.find(e=>e.id===p.employee_id);
+  return `<div class="item"><div><strong>${escapeHTML(emp?.name||"Çalışan")}</strong><small>${escapeHTML(p.payment_date)} · ${escapeHTML(p.note||"Maaş ödemesi")}</small></div>
+  <div class="item-right"><strong class="red">${money(p.amount)}</strong><br><button class="delete" data-delete-salary="${p.id}">Ödemeyi Sil</button></div></div>`;
+ }).join("");
 }
 
 function setLoggedIn(user){
- currentUser = user;
- authPanel.hidden = true;
- appMain.hidden = false;
- document.getElementById("accountEmail").textContent = user.email || "Hesabım";
+ currentUser=user;authPanel.hidden=true;appMain.hidden=false;
+ document.getElementById("accountEmail").textContent=user.email||"Hesabım";
 }
-
 function setLoggedOut(){
- currentUser = null;
- records = [];
- render();
- appMain.hidden = true;
- authPanel.hidden = false;
+ currentUser=null;records=[];employees=[];salaryPayments=[];render();renderEmployees();renderSalaries();
+ appMain.hidden=true;authPanel.hidden=false;
 }
 
 async function migrateLocalRecords(user){
- let oldRecords = [];
-
- try{
-  oldRecords = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
- }catch(e){
-  throw new Error("Telefondaki eski kayıtlar okunamadı. Eski kayıtları silmeyin.");
- }
-
- if(!Array.isArray(oldRecords) || oldRecords.length===0){
-  return;
- }
-
- const backupKey = LOCAL_KEY+"_backup_"+user.id;
-
- try{
-  if(!localStorage.getItem(backupKey)){
-   localStorage.setItem(backupKey,JSON.stringify(oldRecords));
-  }
- }catch(e){
-  throw new Error("Eski kayıtların yedeği alınamadı. Aktarım durduruldu.");
- }
-
- const payload = oldRecords.map(r=>{
-  const amount = Number(r.amount);
-
-  if(
-   !r.id ||
-   !["income","expense"].includes(r.type) ||
-   !r.description ||
-   !Number.isFinite(amount) ||
-   amount<=0 ||
-   !r.date ||
-   !r.category
-  ){
-   throw new Error("Eski kayıtlardan biri geçersiz. Aktarım durduruldu.");
-  }
-
-  return {
-   local_id:String(r.id),
-   user_id:user.id,
-   type:r.type,
-   description:String(r.description),
-   amount:amount,
-   transaction_date:r.date,
-   category:String(r.category)
-  };
+ let oldRecords=[];
+ try{oldRecords=JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]")}
+ catch(e){throw new Error("Telefondaki eski kayıtlar okunamadı. Eski kayıtları silmeyin.")}
+ if(!Array.isArray(oldRecords)||oldRecords.length===0)return;
+ const backupKey=LOCAL_KEY+"_backup_"+user.id;
+ try{if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify(oldRecords))}
+ catch(e){throw new Error("Eski kayıtların yedeği alınamadı. Aktarım durduruldu.")}
+ const payload=oldRecords.map(r=>{
+  const amount=Number(r.amount);
+  if(!r.id||!["income","expense"].includes(r.type)||!r.description||!Number.isFinite(amount)||amount<=0||!r.date||!r.category)throw new Error("Eski kayıtlardan biri geçersiz. Aktarım durduruldu.");
+  return {local_id:String(r.id),user_id:user.id,type:r.type,description:String(r.description),amount,transaction_date:r.date,category:String(r.category)};
  });
-
- const {error} = await supabaseClient
-  .from("transactions")
-  .upsert(payload,{
-   onConflict:"user_id,local_id"
-  });
-
- if(error){
-  throw new Error("Eski kayıtlar aktarılamadı: "+error.message);
- }
-
+ const {error}=await supabaseClient.from("transactions").upsert(payload,{onConflict:"user_id,local_id"});
+ if(error)throw new Error("Eski kayıtlar aktarılamadı: "+error.message);
  localStorage.removeItem(LOCAL_KEY);
 }
 
 async function loadRecords(){
- if(!currentUser) return;
-
- const {data,error} = await supabaseClient
-  .from("transactions")
-  .select("*")
-  .order("transaction_date",{ascending:false})
-  .order("created_at",{ascending:false});
-
- if(error){
-  throw new Error("Kayıtlar yüklenemedi: "+error.message);
- }
-
- records = (data || []).map(r=>({
-  id:r.id,
-  type:r.type,
-  description:r.description,
-  amount:Number(r.amount),
-  date:r.transaction_date,
-  category:r.category
- }));
-
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from("transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
+ if(error)throw new Error("Kayıtlar yüklenemedi: "+error.message);
+ records=(data||[]).map(r=>({id:r.id,local_id:r.local_id,type:r.type,description:r.description,amount:Number(r.amount),date:r.transaction_date,category:r.category}));
  render();
 }
 
+async function loadEmployees(){
+ const {data,error}=await supabaseClient.from("employees").select("*").order("created_at",{ascending:true});
+ if(error)throw new Error("Çalışanlar yüklenemedi: "+error.message);
+ employees=data||[];renderEmployees();
+}
+async function loadSalaryPayments(){
+ const {data,error}=await supabaseClient.from("salary_payments").select("*").order("payment_date",{ascending:false}).order("created_at",{ascending:false});
+ if(error)throw new Error("Maaş ödemeleri yüklenemedi: "+error.message);
+ salaryPayments=data||[];renderSalaries();
+}
+
 async function activateUser(user){
- if(!user) return;
-
- setLoggedIn(user);
- showMessage("Hesap bilgileri yükleniyor...");
-
+ if(!user)return;
+ setLoggedIn(user);showMessage("Hesap bilgileri yükleniyor...");
  try{
   await migrateLocalRecords(user);
   await loadRecords();
+  await loadEmployees();
+  await loadSalaryPayments();
   showMessage("");
- }catch(error){
-  showMessage(error.message);
-  alert(error.message);
- }
+ }catch(error){showMessage(error.message);alert(error.message)}
 }
 
 document.getElementById("signUpBtn").addEventListener("click",async()=>{
- if(busy) return;
-
- const email = document.getElementById("authEmail").value.trim();
- const password = document.getElementById("authPassword").value;
-
- if(!email || !password){
-  showMessage("E-posta ve şifre gir.");
-  return;
- }
-
- busy = true;
- showMessage("Hesap oluşturuluyor...");
-
+ if(busy)return;
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+ if(!email||!password){showMessage("E-posta ve şifre gir.");return}
+ busy=true;showMessage("Hesap oluşturuluyor...");
  try{
-  const {data,error} = await supabaseClient.auth.signUp({
-   email,
-   password
-  });
-
-  if(error) throw error;
-
-  if(data.session && data.user){
-   await activateUser(data.user);
-  }else{
-   showMessage("Kayıt oluşturuldu. E-postanı doğrula, ardından giriş yap.");
-  }
- }catch(error){
-  showMessage("Hata: "+error.message);
- }finally{
-  busy = false;
- }
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error)throw error;
+  if(data.session&&data.user)await activateUser(data.user);
+  else showMessage("Kayıt oluşturuldu. E-postanı doğrula, ardından giriş yap.");
+ }catch(error){showMessage("Hata: "+error.message)}
+ finally{busy=false}
 });
 
 document.getElementById("signInBtn").addEventListener("click",async()=>{
- if(busy) return;
-
- const email = document.getElementById("authEmail").value.trim();
- const password = document.getElementById("authPassword").value;
-
- if(!email || !password){
-  showMessage("E-posta ve şifre gir.");
-  return;
- }
-
- busy = true;
- showMessage("Giriş yapılıyor...");
-
+ if(busy)return;
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+ if(!email||!password){showMessage("E-posta ve şifre gir.");return}
+ busy=true;showMessage("Giriş yapılıyor...");
  try{
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-   email,
-   password
-  });
-
-  if(error) throw error;
-
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
   await activateUser(data.user);
- }catch(error){
-  showMessage("Hata: "+error.message);
- }finally{
-  busy = false;
- }
+ }catch(error){showMessage("Hata: "+error.message)}
+ finally{busy=false}
 });
 
 document.getElementById("signOutBtn").addEventListener("click",async()=>{
- const {error} = await supabaseClient.auth.signOut();
-
- if(error){
-  alert("Çıkış yapılamadı: "+error.message);
-  return;
- }
-
- setLoggedOut();
- showMessage("Oturum kapatıldı.");
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert("Çıkış yapılamadı: "+error.message);return}
+ setLoggedOut();showMessage("Oturum kapatıldı.");
 });
 
 document.getElementById("entryForm").addEventListener("submit",async e=>{
- e.preventDefault();
-
- if(!currentUser || busy) return;
-
- const description = document.getElementById("description").value.trim();
- const amount = Number(document.getElementById("amount").value);
- const date = document.getElementById("date").value;
- const type = document.getElementById("type").value;
- const category = document.getElementById("category").value;
-
- if(!description || !Number.isFinite(amount) || amount<=0 || !date){
-  alert("Lütfen geçerli bilgiler gir.");
-  return;
- }
-
- busy = true;
-
+ e.preventDefault();if(!currentUser||busy)return;
+ const description=document.getElementById("description").value.trim();
+ const amount=Number(document.getElementById("amount").value);
+ const date=document.getElementById("date").value;
+ const type=document.getElementById("type").value;
+ const category=document.getElementById("category").value;
+ if(!description||!Number.isFinite(amount)||amount<=0||!date){alert("Lütfen geçerli bilgiler gir.");return}
+ busy=true;
  try{
-  const {data,error} = await supabaseClient
-   .from("transactions")
-   .insert({
-    user_id:currentUser.id,
-    local_id:makeLocalId(),
-    type,
-    description,
-    amount,
-    transaction_date:date,
-    category
-   })
-   .select()
-   .single();
-
-  if(error) throw error;
-
-  records.unshift({
-   id:data.id,
-   type:data.type,
-   description:data.description,
-   amount:Number(data.amount),
-   date:data.transaction_date,
-   category:data.category
-  });
-
-  e.target.reset();
-  document.getElementById("date").value = today;
-  render();
-
- }catch(error){
-  alert("İşlem kaydedilemedi: "+error.message);
- }finally{
-  busy = false;
- }
+  const {data,error}=await supabaseClient.from("transactions").insert({user_id:currentUser.id,local_id:makeLocalId(),type,description,amount,transaction_date:date,category}).select().single();
+  if(error)throw error;
+  records.unshift({id:data.id,local_id:data.local_id,type:data.type,description:data.description,amount:Number(data.amount),date:data.transaction_date,category:data.category});
+  e.target.reset();document.getElementById("date").value=today;render();
+ }catch(error){alert("İşlem kaydedilemedi: "+error.message)}
+ finally{busy=false}
 });
 
-document.querySelector(".tabs").addEventListener("click",e=>{
- const btn = e.target.closest("[data-filter]");
- if(!btn) return;
-
- filter = btn.dataset.filter;
-
- document.querySelectorAll(".tabs .tab").forEach(b=>
-  b.classList.toggle("active",b===btn)
- );
-
+document.querySelector(".record-tabs").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-filter]");if(!btn)return;
+ filter=btn.dataset.filter;
+ document.querySelectorAll(".record-tabs .tab").forEach(b=>b.classList.toggle("active",b===btn));
  render();
 });
 
 document.getElementById("records").addEventListener("click",async e=>{
- const btn = e.target.closest("[data-delete]");
-
- if(!btn || !currentUser || busy) return;
- if(!confirm("Bu işlemi silmek istiyor musun?")) return;
-
- busy = true;
-
+ const btn=e.target.closest("[data-delete]");
+ if(!btn||!currentUser||busy)return;
+ if(!confirm("Bu işlemi silmek istiyor musun?"))return;
+ busy=true;
  try{
-  const {error} = await supabaseClient
-   .from("transactions")
-   .delete()
-   .eq("id",btn.dataset.delete);
+  const {error}=await supabaseClient.from("transactions").delete().eq("id",btn.dataset.delete);
+  if(error)throw error;
+  records=records.filter(r=>r.id!==btn.dataset.delete);render();
+ }catch(error){alert("Silme işlemi başarısız: "+error.message)}
+ finally{busy=false}
+});
 
-  if(error) throw error;
+document.getElementById("employeeForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||busy)return;
+ const name=document.getElementById("employeeName").value.trim();
+ const role=document.getElementById("employeeRole").value.trim();
+ const phone=document.getElementById("employeePhone").value.trim();
+ const monthly_salary=Number(document.getElementById("employeeSalary").value);
+ const start_date=document.getElementById("employeeStart").value||null;
+ if(!name||!role||!Number.isFinite(monthly_salary)||monthly_salary<0){alert("Çalışan bilgilerini kontrol edin.");return}
+ busy=true;
+ try{
+  const {data,error}=await supabaseClient.from("employees").insert({user_id:currentUser.id,name,role,phone:phone||null,monthly_salary,start_date}).select().single();
+  if(error)throw error;
+  employees.push(data);renderEmployees();e.target.reset();alert("Çalışan başarıyla eklendi.");
+ }catch(error){alert("Çalışan kaydedilemedi: "+error.message)}
+ finally{busy=false}
+});
 
-  records = records.filter(r=>r.id!==btn.dataset.delete);
-  render();
+document.getElementById("employeeList").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-toggle-employee]");
+ if(!btn||!currentUser||busy)return;
+ const employee=employees.find(x=>x.id===btn.dataset.toggleEmployee);if(!employee)return;
+ const nextStatus=!employee.is_active;
+ if(!confirm(nextStatus?"Bu çalışanı yeniden aktifleştirmek istiyor musun?":"Bu çalışanı pasife almak istiyor musun?"))return;
+ busy=true;
+ try{
+  const {data,error}=await supabaseClient.from("employees").update({is_active:nextStatus}).eq("id",employee.id).select().single();
+  if(error)throw error;
+  employees=employees.map(x=>x.id===data.id?data:x);renderEmployees();
+ }catch(error){alert("Çalışan durumu değiştirilemedi: "+error.message)}
+ finally{busy=false}
+});
 
- }catch(error){
-  alert("Silme işlemi başarısız: "+error.message);
- }finally{
-  busy = false;
- }
+document.getElementById("salaryEmployee").addEventListener("change",()=>{
+ const employee=employees.find(e=>e.id===document.getElementById("salaryEmployee").value);
+ if(employee)document.getElementById("salaryAmount").value=employee.monthly_salary||"";
+});
+
+document.getElementById("salaryForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||busy)return;
+ const employee=employees.find(x=>x.id===document.getElementById("salaryEmployee").value);
+ const amount=Number(document.getElementById("salaryAmount").value);
+ const payment_date=document.getElementById("salaryDate").value;
+ const note=document.getElementById("salaryNote").value.trim();
+ if(!employee||!employee.is_active||!Number.isFinite(amount)||amount<=0||!payment_date){alert("Çalışan, tutar ve ödeme tarihini kontrol edin.");return}
+ if(!confirm(employee.name+" için "+money(amount)+" maaş ödemesi kaydedilecek ve giderlere eklenecek. Devam edilsin mi?"))return;
+ busy=true;
+ let payment=null;
+ try{
+  const {data:paymentData,error:paymentError}=await supabaseClient.from("salary_payments").insert({user_id:currentUser.id,employee_id:employee.id,amount,payment_date,note:note||null}).select().single();
+  if(paymentError)throw paymentError;
+  payment=paymentData;
+  const {data:transactionData,error:transactionError}=await supabaseClient.from("transactions").insert({
+   user_id:currentUser.id,
+   local_id:"salary-"+payment.id,
+   type:"expense",
+   description:"Maaş - "+employee.name,
+   amount,
+   transaction_date:payment_date,
+   category:"Personel"
+  }).select().single();
+  if(transactionError){
+   await supabaseClient.from("salary_payments").delete().eq("id",payment.id);
+   payment=null;
+   throw new Error("Maaş kaydı giderlere eklenemedi. Maaş kaydı geri alındı: "+transactionError.message);
+  }
+  records.unshift({id:transactionData.id,local_id:transactionData.local_id,type:"expense",description:transactionData.description,amount:Number(transactionData.amount),date:transactionData.transaction_date,category:transactionData.category});
+  salaryPayments.unshift(payment);
+  render();renderSalaries();
+  e.target.reset();document.getElementById("salaryDate").value=today;
+  alert("Maaş ödemesi kaydedildi ve giderlere eklendi.");
+ }catch(error){alert("Maaş ödemesi kaydedilemedi: "+error.message)}
+ finally{busy=false}
+});
+
+document.getElementById("salaryList").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-delete-salary]");
+ if(!btn||!currentUser||busy)return;
+ const payment=salaryPayments.find(p=>p.id===btn.dataset.deleteSalary);if(!payment)return;
+ if(!confirm("Bu maaş ödemesini ve buna bağlı gider kaydını silmek istiyor musun?"))return;
+ busy=true;
+ try{
+  const localId="salary-"+payment.id;
+  const linked=records.find(r=>r.local_id===localId);
+  if(linked){
+   const {error:transactionError}=await supabaseClient.from("transactions").delete().eq("id",linked.id);
+   if(transactionError)throw new Error("Bağlı gider kaydı silinemedi: "+transactionError.message);
+  }
+  const {error:paymentError}=await supabaseClient.from("salary_payments").delete().eq("id",payment.id);
+  if(paymentError)throw new Error("Maaş kaydı silinemedi: "+paymentError.message);
+  records=records.filter(r=>r.local_id!==localId);
+  salaryPayments=salaryPayments.filter(p=>p.id!==payment.id);
+  render();renderSalaries();
+ }catch(error){alert("Silme işlemi başarısız: "+error.message)}
+ finally{busy=false}
+});
+
+document.querySelector(".main-tabs").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-page]");if(!btn)return;
+ const page=btn.dataset.page;
+ document.querySelectorAll(".main-tabs .tab").forEach(b=>b.classList.toggle("active",b===btn));
+ document.getElementById("financePage").hidden=page!=="finance";
+ document.getElementById("employeesPage").hidden=page!=="employees";
+ document.getElementById("salariesPage").hidden=page!=="salaries";
 });
 
 async function startApp(){
  try{
-  const {data,error} = await supabaseClient.auth.getSession();
-
-  if(error) throw error;
-
-  if(data.session){
-   await activateUser(data.session.user);
-  }else{
-   setLoggedOut();
-  }
- }catch(error){
-  setLoggedOut();
-  showMessage("Oturum kontrol edilemedi: "+error.message);
- }
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(data.session)await activateUser(data.session.user);
+  else setLoggedOut();
+ }catch(error){setLoggedOut();showMessage("Oturum kontrol edilemedi: "+error.message)}
 }
-
-render();
-startApp();
+render();startApp();
 </script>
 </body>
 </html>
