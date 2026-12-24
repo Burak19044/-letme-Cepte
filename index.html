@@ -30,12 +30,13 @@ button{border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;c
 .tab.active{background:#25bd8c;color:#061a14}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #304056}
 .item:last-child{border:0}
-.item small{display:block;color:#9aabc0;margin-top:5px}
+.item small{display:block;color:#9aabc0;marginj-top:5px}
 .delete{background:#47232c;color:#ffaaaa;padding:9px 11px}
 .empty{text-align:center;color:#9aabc0;padding:24px 5px}
 footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header>
@@ -206,6 +207,10 @@ document.getElementById("records").addEventListener("click",e=>{
 });
 
 render();
+const supabaseClient = window.supabase.createClient(
+  "https://ownwvicgdqfuzztneypm.supabase.co",
+  "sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-"
+);
 </script>
 </body>
 </html>
