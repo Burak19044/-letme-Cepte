@@ -1,83 +1,88 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
-<title>İşletme Cepte | İşletme Yönetimi</title>
+<title>İşletme Cepte</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-:root{--bg:#0b1220;--surface:#121e30;--surface2:#192941;--border:#293d56;--text:#f1f5f9;--muted:#91a3ba;--green:#38d9a6;--red:#ff777f;--blue:#79aaff}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{padding:20px;background:linear-gradient(125deg,#142943,#101a2c 65%,#102b32);border-bottom:1px solid var(--border)}
-.header-inner{max-width:1200px;margin:auto;display:flex;align-items:center;gap:13px}
-.logo,.auth-logo{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#42e2b1,#159d81);color:#06271e;font-weight:900}
-.logo{width:45px;height:45px;border-radius:14px;font-size:18px}
-.brand{font-size:23px;font-weight:850;letter-spacing:-1px}
-.brand span{color:var(--green)}
-header p{color:var(--muted);font-size:12px;margin:4px 0 0}
-main{max-width:1200px;margin:auto;padding:20px 16px 45px}
-h2{font-size:19px;margin:24px 0 14px}
-.subtitle{color:var(--muted);font-size:13px;margin:-7px 0 15px}
-.panel{background:linear-gradient(145deg,#17263b,#111d2e);border:1px solid var(--border);border-radius:17px;padding:18px;margin:15px 0}
-.auth-wrap{max-width:460px;margin:40px auto}
-.auth-logo{width:58px;height:58px;border-radius:18px;font-size:22px;margin-bottom:18px}
-.auth-title{font-size:24px;font-weight:800;margin:0 0 8px}
-.auth-description{color:var(--muted);font-size:13px;line-height:1.6}
-label{display:block;color:#b4c3d5;font-size:13px;font-weight:600;margin:14px 0 7px}
-input,select,textarea{width:100%;min-height:46px;padding:12px 13px;border-radius:10px;border:1px solid #354a65;background:#0c1728;color:white;font-size:15px;outline:none}
-textarea{min-height:85px;resize:vertical}
-input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #38d9a61a}
-button{border:0;border-radius:10px;padding:12px 15px;font-size:13px;font-weight:750;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.add{width:100%;min-height:47px;margin-top:16px;background:linear-gradient(135deg,#42e2b1,#1ba981);color:#06271e}
-.auth-secondary,.secondary{background:#263950;color:#e5edf7}
-.auth-secondary{width:100%;margin-top:9px;min-height:45px}
-.logout,.delete{background:#482630;color:#ffb0b5}
-.logout{padding:10px 13px}
-.delete{padding:8px 11px;font-size:11px;margin-top:6px}
-.secondary{padding:9px 12px;font-size:12px;margin-top:6px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.card{min-width:0;background:linear-gradient(145deg,#1a2c43,#142238);border:1px solid #2b405b;border-radius:15px;padding:16px}
-.card small{color:var(--muted);font-size:12px}
-.amount{font-size:21px;font-weight:850;margin-top:10px;overflow-wrap:anywhere}
-.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 0 8px;margin:14px 0;scrollbar-width:thin}
-.tab{flex:0 0 auto;min-width:100px;background:#22334a;color:#dce6f3;min-height:42px}
-.tab.active{background:var(--green);color:#06271e}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid #2b3c52}
-.item:last-child{border:0}
-.item strong{font-size:13px;overflow-wrap:anywhere}
-.item small{display:block;color:var(--muted);margin-top:5px;font-size:11px;overflow-wrap:anywhere}
-.item-right{text-align:right;flex-shrink:0}
-.empty{text-align:center;color:var(--muted);padding:25px 5px;font-size:13px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.section-title h2{margin:22px 0 12px}
-.balance-card{background:#14263b;border:1px solid #2b405b;border-radius:13px;padding:14px;margin:10px 0}
-.balance-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.balance-values small{display:block;color:var(--muted);font-size:11px}
-.balance-values b{display:block;margin-top:5px;font-size:14px}
-#accountBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-#accountEmail{font-size:13px;color:#c3d0df;overflow-wrap:anywhere}
-.auth-message{font-size:13px;color:var(--muted);margin-top:14px;overflow-wrap:anywhere}
-.status{font-size:11px;color:var(--green);margin-top:5px}
-footer{text-align:center;color:#71839a;padding:25px 10px;font-size:12px;border-top:1px solid #1b2a3d}
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#17263a;--border:#26364b;--text:#f1f5f9;--muted:#9aabc0;--green:#16a36a;--red:#ef5350;--blue:#4389dc}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:17px 20px;background:#101a2a;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:bold}
+.brand span{color:#31c48d}
+header small{color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:20px}
+h1,h2,h3{margin-top:0}
+h2{font-size:21px}
+h3{font-size:16px}
+.muted,small{color:var(--muted)}
+.panel,.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:17px}
+.card small{display:block;margin-bottom:9px}
+.amount{font-size:23px;font-weight:bold}
+.green,.positive{color:#39d99a}
+.red,.negative{color:#ff7777}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;background:#0b1626;border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:75px;resize:vertical}
+button{padding:11px 14px;border:0;border-radius:8px;background:#293b52;color:white;font-weight:bold;cursor:pointer;font-size:14px}
+button:disabled{opacity:.5}
+button.add{background:var(--green);color:#fff;margin-top:14px;width:100%}
+button.danger{background:#783333}
+button.secondary{background:#293b52}
+button.small{padding:7px 10px;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 16px;scrollbar-width:thin}
+.tab{white-space:nowrap;background:#17263a;color:#b8c6d8}
+.tab.active{background:var(--green);color:white}
+.page{display:none}
+.page.active{display:block}
+.record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.record:last-child{border-bottom:0}
+.record-info{flex:1;min-width:150px}
+.record-info strong{display:block;margin-bottom:5px}
+.record-info small{display:block;margin-top:3px}
+.record-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.auth-wrap{max-width:420px;margin:45px auto;padding:20px}
+.auth-wrap .panel{padding:25px}
+.auth-logo{width:52px;height:52px;background:var(--green);border-radius:14px;display:grid;place-items:center;font-size:23px;font-weight:bold;margin-bottom:18px}
+.auth-title{font-size:24px;margin-bottom:8px}
+.auth-description{color:var(--muted);line-height:1.5;font-size:14px}
+.auth-message{font-size:13px;color:#f6c76b;margin-top:12px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.topline h2{margin:0}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.filter-row button.active{background:var(--green)}
+@media(max-width:600px){
+ main{padding:13px}
+ header{padding:14px}
+ .row{grid-template-columns:1fr}
+ .record{align-items:flex-start}
+ .record-actions{width:100%}
+ .record-actions button{flex:1}
+ .amount{font-size:20px}
+}
 [hidden]{display:none!important}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.amount{font-size:23px}.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:20px}}
-@media(max-width:420px){main{padding:13px 11px 35px}.brand{font-size:21px}.panel{padding:14px}.card{padding:13px}.amount{font-size:19px}.item{gap:6px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
+
 <header>
- <div class="header-inner">
-  <div class="logo">İC</div>
-  <div>
-   <div class="brand">İşletme <span>Cepte</span></div>
-   <p>İşletmenizin kontrolü cebinizde.</p>
-  </div>
+ <div>
+  <div class="brand">İşletme <span>Cepte</span></div>
+  <small>İşletme yönetim paneli</small>
+ </div>
+ <div id="userArea" hidden>
+  <small id="accountEmail"></small>
+  <button id="signOutBtn" class="small secondary">Çıkış</button>
  </div>
 </header>
 
@@ -85,1367 +90,835 @@ footer{text-align:center;color:#71839a;padding:25px 10px;font-size:12px;border-t
  <div class="panel">
   <div class="auth-logo">İC</div>
   <h1 class="auth-title">İşletmenize hoş geldiniz</h1>
-  <p class="auth-description">İşletmenizin finans, stok, personel ve müşteri yönetimini tek yerden yapın.</p>
-  <label for="authEmail">E-posta adresi</label>
-  <input id="authEmail" type="email" placeholder="ornek@email.com" autocomplete="email">
-  <label for="authPassword">Şifre</label>
-  <input id="authPassword" type="password" placeholder="Şifrenizi girin" autocomplete="current-password">
-  <button id="signInBtn" class="add">Giriş Yap</button>
-  <button id="signUpBtn" class="auth-secondary">Yeni Hesap Oluştur</button>
-  <p id="authMessage" class="auth-message"></p>
+  <p class="auth-description">İşletmenizin finans, çalışan, stok ve cari işlemlerini tek yerden yönetin.</p>
+  <label>E-posta adresi</label>
+  <input id="authEmail" type="email" placeholder="ornek@mail.com" autocomplete="email">
+  <label>Şifre</label>
+  <input id="authPassword" type="password" placeholder="En az 6 karakter" autocomplete="current-password">
+  <button class="add" id="signInBtn">Giriş Yap</button>
+  <button class="secondary" id="signUpBtn" style="width:100%;margin-top:9px">Yeni Hesap Oluştur</button>
+  <p class="auth-message" id="authMessage"></p>
  </div>
 </section>
 
 <main id="appMain" hidden>
- <div class="panel" id="accountBar">
-  <div>👤 <span id="accountEmail"></span></div>
-  <button id="signOutBtn" class="logout">Çıkış Yap</button>
+
+<nav class="tabs">
+ <button class="tab active" data-page="finance">Finans</button>
+ <button class="tab" data-page="employees">Çalışanlar</button>
+ <button class="tab" data-page="salaries">Maaş / Avans</button>
+ <button class="tab" data-page="accounts">Kasa / Banka</button>
+ <button class="tab" data-page="contacts">Cariler</button>
+ <button class="tab" data-page="debts">Borç / Alacak</button>
+ <button class="tab" data-page="products">Stok</button>
+ <button class="tab" data-page="settings">Ayarlar</button>
+</nav>
+
+<section class="page active" id="financePage">
+ <div class="topline"><h2>Finans Özeti</h2></div>
+ <div class="grid">
+  <div class="card"><small>Toplam Gelir</small><div class="amount green" id="income">0 ₺</div></div>
+  <div class="card"><small>Toplam Gider</small><div class="amount red" id="expense">0 ₺</div></div>
+  <div class="card"><small>Net Kâr</small><div class="amount" id="profit">0 ₺</div></div>
+  <div class="card"><small>İşlem Sayısı</small><div class="amount" id="count">0</div></div>
  </div>
 
- <h2>Finansal Özet</h2>
- <p class="subtitle">İşletmenizin güncel finansal durumu.</p>
- <section class="grid">
-  <div class="card"><small>Toplam Gelir</small><div class="amount green" id="income">0,00 ₺</div></div>
-  <div class="card"><small>Toplam Gider</small><div class="amount red" id="expense">0,00 ₺</div></div>
-  <div class="card"><small>Net Kâr</small><div class="amount blue" id="profit">0,00 ₺</div></div>
-  <div class="card"><small>İşlem Sayısı</small><div class="amount" id="count">0</div></div>
- </section>
-
- <nav class="tabs main-tabs">
-  <button class="tab active" data-page="finance">Finans</button>
-  <button class="tab" data-page="employees">Çalışanlar</button>
-  <button class="tab" data-page="salaries">Maaşlar</button>
-  <button class="tab" data-page="accounts">Kasa / Banka</button>
-  <button class="tab" data-page="contacts">Cari</button>
-  <button class="tab" data-page="debts">Borç / Alacak</button>
-  <button class="tab" data-page="products">Stok</button>
-  <button class="tab" data-page="settings">İşletme</button>
- </nav>
-
- <section id="financePage">
-  <div class="panel">
-   <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
-   <form id="entryForm">
-    <label>İşlem türü</label>
-    <select id="type"><option value="income">Gelir</option><option value="expense">Gider</option></select>
-    <label>Açıklama</label>
-    <input id="description" maxlength="80" required placeholder="Örn. Ürün satışı">
-    <label>Tutar (₺)</label>
-    <input id="amount" type="number" min="0.01" step="0.01" required>
-    <label>Tarih</label>
-    <input id="date" type="date" required>
-    <label>Kategori</label>
-    <select id="category"><option>Satış</option><option>Hizmet</option><option>Personel</option><option>Kira</option><option>Fatura</option><option>Malzeme</option><option>Ulaşım</option><option>Diğer</option></select>
-    <button class="add">+ İşlemi Kaydet</button>
-   </form>
-  </div>
-  <h2>İşlem Geçmişi</h2>
-  <div class="tabs record-tabs">
-   <button class="tab active" data-filter="all">Tümü</button>
-   <button class="tab" data-filter="income">Gelirler</button>
-   <button class="tab" data-filter="expense">Giderler</button>
-  </div>
-  <div class="panel" id="records"><div class="empty">Kayıtlar yükleniyor.</div></div>
- </section>
-
- <section id="employeesPage" hidden>
-  <h2>Çalışan Yönetimi</h2>
-  <div class="grid">
-   <div class="card"><small>Toplam Çalışan</small><div class="amount" id="employeeCount">0</div></div>
-   <div class="card"><small>Aktif Çalışan</small><div class="amount green" id="activeEmployeeCount">0</div></div>
-  </div>
-  <div class="panel">
-   <h2 style="margin-top:0">Yeni Çalışan Ekle</h2>
-   <form id="employeeForm">
-    <label>Ad soyad</label><input id="employeeName" required maxlength="100">
-    <label>Görevi</label><input id="employeeRole" required maxlength="80">
-    <label>Telefon</label><input id="employeePhone" type="tel">
-    <label>Aylık maaş</label><input id="employeeSalary" type="number" min="0" step="0.01" required>
-    <label>İşe giriş tarihi</label><input id="employeeStart" type="date">
-    <button class="add">+ Çalışanı Kaydet</button>
-   </form>
-  </div>
-  <h2>Çalışan Listesi</h2>
-  <div class="panel" id="employeeList"></div>
- </section>
-
- <section id="salariesPage" hidden>
-  <h2>Maaş ve Avans Takibi</h2>
-  <div class="grid">
-   <div class="card"><small>Toplam Maaş Ödemesi</small><div class="amount green" id="salaryTotal">0 ₺</div></div>
-   <div class="card"><small>Bu Ay Avans</small><div class="amount red" id="advanceTotal">0 ₺</div></div>
-   <div class="card"><small>Ödeme Kaydı</small><div class="amount" id="salaryCount">0</div></div>
-  </div>
-  <h2>Bu Ayki Maaş Bakiyeleri</h2>
-  <p class="subtitle" id="balanceMonthLabel"></p>
-  <div class="panel" id="salaryBalances"></div>
-  <div class="content-grid">
-   <div class="panel">
-    <h2 style="margin-top:0">Avans Ver</h2>
-    <form id="advanceForm">
-     <label>Çalışan</label><select id="advanceEmployee" required></select>
-     <label>Avans tutarı</label><input id="advanceAmount" type="number" min="0.01" step="0.01" required>
-     <label>Avans tarihi</label><input id="advanceDate" type="date" required>
-     <label>Not</label><input id="advanceNote">
-     <button class="add">Avans Kaydet</button>
-    </form>
+ <div class="panel">
+  <h3>Yeni Finans Kaydı</h3>
+  <form id="entryForm">
+   <label>İşlem türü</label>
+   <select id="type"><option value="income">Gelir</option><option value="expense">Gider</option></select>
+   <label>Açıklama</label><input id="description" required>
+   <div class="row">
+    <div><label>Tutar</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
+    <div><label>Tarih</label><input id="date" type="date" required></div>
    </div>
-   <div class="panel">
-    <h2 style="margin-top:0">Maaş Ödemesi Ekle</h2>
-    <form id="salaryForm">
-     <label>Çalışan</label><select id="salaryEmployee" required></select>
-     <label>Ödenen tutar</label><input id="salaryAmount" type="number" min="0.01" step="0.01" required>
-     <label>Ödeme tarihi</label><input id="salaryDate" type="date" required>
-     <label>Not</label><input id="salaryNote">
-     <button class="add">Maaş Ödemesini Kaydet</button>
-    </form>
+   <label>Kategori</label><input id="category" placeholder="Örn. Satış, kira, elektrik">
+   <button class="add">Finans Kaydını Ekle</button>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h3>Finans Kayıtları</h3>
+  <div class="filter-row">
+   <button class="small active" data-filter="all">Tümü</button>
+   <button class="small" data-filter="income">Gelir</button>
+   <button class="small" data-filter="expense">Gider</button>
+  </div>
+  <input id="financeSearch" placeholder="Kayıtlarda ara...">
+  <div id="records"></div>
+ </div>
+</section>
+
+<section class="page" id="employeesPage">
+ <h2>Çalışan Yönetimi</h2>
+ <div class="grid">
+  <div class="card"><small>Toplam Çalışan</small><div class="amount" id="employeeCount">0</div></div>
+  <div class="card"><small>Aktif Çalışan</small><div class="amount green" id="activeEmployeeCount">0</div></div>
+ </div>
+ <div class="panel">
+  <h3>Yeni Çalışan</h3>
+  <form id="employeeForm">
+   <label>Ad soyad</label><input id="employeeName" required>
+   <label>Görev</label><input id="employeeRole">
+   <label>Telefon</label><input id="employeePhone">
+   <label>Aylık maaş</label><input id="employeeSalary" type="number" min="0" step="0.01">
+   <label>İşe başlama tarihi</label><input id="employeeStart" type="date">
+   <button class="add">Çalışan Kaydet</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Çalışan Listesi</h3><div id="employeeList"></div></div>
+</section>
+
+<section class="page" id="salariesPage">
+ <h2>Maaş ve Avans Takibi</h2>
+ <div class="grid">
+  <div class="card"><small>Toplam Maaş Ödemesi</small><div class="amount" id="salaryTotal">0 ₺</div></div>
+  <div class="card"><small>Toplam Avans</small><div class="amount" id="advanceTotal">0 ₺</div></div>
+ </div>
+ <div class="panel">
+  <h3>Maaş Ödemesi Ekle</h3>
+  <form id="salaryForm">
+   <label>Çalışan</label><select id="salaryEmployee" required></select>
+   <label>Tutar</label><input id="salaryAmount" type="number" min="0.01" step="0.01" required>
+   <label>Ödeme tarihi</label><input id="salaryDate" type="date" required>
+   <label>Not</label><input id="salaryNote">
+   <button class="add">Maaş Ödemesini Kaydet</button>
+  </form>
+ </div>
+ <div class="panel">
+  <h3>Avans Ekle</h3>
+  <form id="advanceForm">
+   <label>Çalışan</label><select id="advanceEmployee" required></select>
+   <label>Tutar</label><input id="advanceAmount" type="number" min="0.01" step="0.01" required>
+   <label>Tarih</label><input id="advanceDate" type="date" required>
+   <label>Not</label><input id="advanceNote">
+   <button class="add">Avans Kaydet</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Maaş Geçmişi</h3><div id="salaryList"></div></div>
+ <div class="panel"><h3>Avans Geçmişi</h3><div id="advanceList"></div></div>
+</section>
+
+<section class="page" id="accountsPage">
+ <h2>Kasa ve Banka Yönetimi</h2>
+ <div class="card"><small>Toplam Hesap Bakiyesi</small><div class="amount green" id="accountTotal">0 ₺</div></div>
+ <div class="panel">
+  <h3>Yeni Hesap</h3>
+  <form id="accountForm">
+   <label>Hesap adı</label><input id="accountName" required placeholder="Örn. Ana Kasa">
+   <label>Hesap türü</label>
+   <select id="accountType"><option value="cash">Nakit Kasa</option><option value="bank">Banka</option><option value="other">Diğer</option></select>
+   <label>Açılış bakiyesi</label><input id="accountBalance" type="number" step="0.01" value="0">
+   <label>Açıklama</label><textarea id="accountDescription"></textarea>
+   <button class="add">Hesap Oluştur</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Hesaplarım</h3><div id="accountList"></div></div>
+ <div class="panel">
+  <h3>Hesaplar Arası Transfer</h3>
+  <form id="transferForm">
+   <label>Gönderen hesap</label><select id="fromAccount" required></select>
+   <label>Alıcı hesap</label><select id="toAccount" required></select>
+   <label>Tutar</label><input id="transferAmount" type="number" min="0.01" step="0.01" required>
+   <label>Tarih</label><input id="transferDate" type="date" required>
+   <label>Açıklama</label><input id="transferDescription">
+   <button class="add">Transfer Yap</button>
+  </form>
+ </div>
+</section>
+
+<section class="page" id="contactsPage">
+ <h2>Müşteri ve Tedarikçiler</h2>
+ <div class="panel">
+  <h3>Yeni Cari Kaydı</h3>
+  <form id="contactForm">
+   <label>Kişi / işletme adı</label><input id="contactName" required>
+   <label>Kayıt türü</label>
+   <select id="contactType"><option value="customer">Müşteri</option><option value="supplier">Tedarikçi</option><option value="both">Her ikisi</option></select>
+   <label>Telefon</label><input id="contactPhone" type="tel">
+   <label>E-posta</label><input id="contactEmail" type="email">
+   <label>Adres</label><textarea id="contactAddress"></textarea>
+   <label>Vergi numarası</label><input id="contactTax">
+   <label>Not</label><textarea id="contactNotes"></textarea>
+   <button class="add">Cari Kaydet</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Cari Listesi</h3><div id="contactList"></div></div>
+</section>
+
+<section class="page" id="debtsPage">
+ <h2>Borç ve Alacak Takibi</h2>
+ <div class="grid">
+  <div class="card"><small>Toplam Alacağım</small><div class="amount green" id="receivableTotal">0 ₺</div></div>
+  <div class="card"><small>Toplam Borcum</small><div class="amount red" id="payableTotal">0 ₺</div></div>
+  <div class="card"><small>Açık Kayıt</small><div class="amount" id="openDebtCount">0</div></div>
+ </div>
+ <div class="panel">
+  <h3>Borç / Alacak Ekle</h3>
+  <form id="debtForm">
+   <label>Cari kişi / işletme</label><select id="debtContact" required></select>
+   <label>Kayıt türü</label><select id="debtType"><option value="receivable">Alacağım var</option><option value="payable">Borçluyum</option></select>
+   <label>Açıklama</label><input id="debtDescription" required>
+   <label>Toplam tutar</label><input id="debtAmount" type="number" min="0.01" step="0.01" required>
+   <label>Kayıt tarihi</label><input id="debtDate" type="date" required>
+   <label>Son ödeme tarihi</label><input id="debtDueDate" type="date">
+   <button class="add">Borç / Alacak Kaydet</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Kayıtlar</h3><div id="debtList"></div></div>
+</section>
+
+<section class="page" id="productsPage">
+ <h2>Ürün ve Stok Yönetimi</h2>
+ <div class="grid">
+  <div class="card"><small>Ürün Sayısı</small><div class="amount" id="productCount">0</div></div>
+  <div class="card"><small>Kritik Stok</small><div class="amount red" id="lowStockCount">0</div></div>
+ </div>
+ <div class="panel">
+  <h3>Yeni Ürün Ekle</h3>
+  <form id="productForm">
+   <label>Ürün adı</label><input id="productName" required>
+   <label>Barkod</label><input id="productBarcode">
+   <label>Kategori</label><input id="productCategory">
+   <div class="row">
+    <div><label>Alış fiyatı</label><input id="purchasePrice" type="number" min="0" step="0.01"></div>
+    <div><label>Satış fiyatı</label><input id="salePrice" type="number" min="0" step="0.01"></div>
    </div>
-  </div>
-  <h2>Avans Geçmişi</h2><div class="panel" id="advanceList"></div>
-  <h2>Maaş Ödeme Geçmişi</h2><div class="panel" id="salaryList"></div>
- </section>
+   <div class="row">
+    <div><label>Mevcut stok</label><input id="stockQuantity" type="number" step="0.01" value="0"></div>
+    <div><label>Kritik stok</label><input id="criticalStock" type="number" step="0.01" value="0"></div>
+   </div>
+   <label>Birim</label><select id="productUnit"><option>adet</option><option>kg</option><option>gram</option><option>litre</option><option>paket</option><option>kutu</option><option>metre</option></select>
+   <label>Açıklama</label><textarea id="productDescription"></textarea>
+   <button class="add">Ürün Kaydet</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Stok Listesi</h3><div id="productList"></div></div>
+ <div class="panel">
+  <h3>Stok Hareketi</h3>
+  <form id="stockForm">
+   <label>Ürün</label><select id="stockProduct" required></select>
+   <label>Hareket türü</label><select id="stockMovementType"><option value="entry">Stok Girişi</option><option value="exit">Stok Çıkışı</option><option value="adjustment">Stok Düzeltme</option></select>
+   <label>Miktar</label><input id="stockMovementQuantity" type="number" min="0.01" step="0.01" required>
+   <label>Tarih</label><input id="stockMovementDate" type="date" required>
+   <label>Açıklama</label><input id="stockMovementDescription">
+   <button class="add">Stok Hareketini Kaydet</button>
+  </form>
+ </div>
+</section>
 
- <section id="accountsPage" hidden>
-  <h2>Kasa ve Banka Yönetimi</h2>
-  <div class="panel">
-   <h2 style="margin-top:0">Yeni Hesap Ekle</h2>
-   <form id="accountForm">
-    <label>Hesap adı</label><input id="accountName" required placeholder="Örn. Ana Kasa">
-    <label>Hesap türü</label>
-    <select id="accountType"><option value="cash">Nakit Kasa</option><option value="bank">Banka</option><option value="credit_card">Kredi Kartı</option><option value="other">Diğer</option></select>
-    <label>Açılış bakiyesi</label><input id="accountBalance" type="number" step="0.01" value="0">
-    <label>Açıklama</label><input id="accountDescription">
-    <button class="add">Hesap Oluştur</button>
-   </form>
-  </div>
-  <h2>Hesaplarım</h2><div class="panel" id="accountList"></div>
-  <div class="panel">
-   <h2 style="margin-top:0">Hesaplar Arası Transfer</h2>
-   <form id="transferForm">
-    <label>Gönderen hesap</label><select id="fromAccount" required></select>
-    <label>Alıcı hesap</label><select id="toAccount" required></select>
-    <label>Tutar</label><input id="transferAmount" type="number" min="0.01" step="0.01" required>
-    <label>Tarih</label><input id="transferDate" type="date" required>
-    <label>Açıklama</label><input id="transferDescription">
-    <button class="add">Transfer Kaydet</button>
-   </form>
-  </div>
- </section>
+<section class="page" id="settingsPage">
+ <h2>İşletme Bilgileri</h2>
+ <div class="panel">
+  <form id="settingsForm">
+   <label>İşletme adı</label><input id="businessName">
+   <label>Yetkili adı</label><input id="ownerName">
+   <label>Telefon</label><input id="businessPhone" type="tel">
+   <label>E-posta</label><input id="businessEmail" type="email">
+   <label>Adres</label><textarea id="businessAddress"></textarea>
+   <label>Vergi numarası</label><input id="businessTax">
+   <label>Para birimi</label>
+   <select id="businessCurrency"><option value="TRY">Türk Lirası (₺)</option><option value="USD">Dolar ($)</option><option value="EUR">Euro (€)</option></select>
+   <button class="add">İşletme Bilgilerini Kaydet</button>
+  </form>
+ </div>
+</section>
 
- <section id="contactsPage" hidden>
-  <h2>Müşteri ve Tedarikçiler</h2>
-  <div class="panel">
-   <h2 style="margin-top:0">Yeni Cari Kaydı</h2>
-   <form id="contactForm">
-    <label>Kişi / işletme adı</label><input id="contactName" required>
-    <label>Kayıt türü</label>
-    <select id="contactType"><option value="customer">Müşteri</option><option value="supplier">Tedarikçi</option><option value="both">Her ikisi</option></select>
-    <label>Telefon</label><input id="contactPhone" type="tel">
-    <label>E-posta</label><input id="contactEmail" type="email">
-    <label>Adres</label><textarea id="contactAddress"></textarea>
-    <label>Vergi numarası</label><input id="contactTax">
-    <label>Not</label><textarea id="contactNotes"></textarea>
-    <button class="add">Cari Kaydet</button>
-   </form>
-  </div>
-  <h2>Cari Listesi</h2><div class="panel" id="contactList"></div>
- </section>
-
- <section id="debtsPage" hidden>
-  <h2>Borç ve Alacak Takibi</h2>
-  <div class="grid">
-   <div class="card"><small>Toplam Alacağım</small><div class="amount green" id="receivableTotal">0 ₺</div></div>
-   <div class="card"><small>Toplam Borcum</small><div class="amount red" id="payableTotal">0 ₺</div></div>
-   <div class="card"><small>Açık Kayıt</small><div class="amount" id="openDebtCount">0</div></div>
-  </div>
-  <div class="panel">
-   <h2 style="margin-top:0">Borç / Alacak Ekle</h2>
-   <form id="debtForm">
-    <label>Cari kişi / işletme</label><select id="debtContact" required></select>
-    <label>Kayıt türü</label><select id="debtType"><option value="receivable">Alacağım var</option><option value="payable">Borçluyum</option></select>
-    <label>Açıklama</label><input id="debtDescription" required>
-    <label>Toplam tutar</label><input id="debtAmount" type="number" min="0.01" step="0.01" required>
-    <label>Kayıt tarihi</label><input id="debtDate" type="date" required>
-    <label>Son ödeme tarihi</label><input id="debtDueDate" type="date">
-    <button class="add">Borç / Alacak Kaydet</button>
-   </form>
-  </div>
-  <h2>Kayıtlar</h2><div class="panel" id="debtList"></div>
- </section>
-
- <section id="productsPage" hidden>
-  <h2>Ürün ve Stok Yönetimi</h2>
-  <div class="grid">
-   <div class="card"><small>Ürün Sayısı</small><div class="amount" id="productCount">0</div></div>
-   <div class="card"><small>Kritik Stok</small><div class="amount red" id="lowStockCount">0</div></div>
-  </div>
-  <div class="panel">
-   <h2 style="margin-top:0">Yeni Ürün Ekle</h2>
-   <form id="productForm">
-    <label>Ürün adı</label><input id="productName" required>
-    <label>Barkod</label><input id="productBarcode">
-    <label>Kategori</label><input id="productCategory">
-    <div class="row">
-     <div><label>Alış fiyatı</label><input id="purchasePrice" type="number" min="0" step="0.01"></div>
-     <div><label>Satış fiyatı</label><input id="salePrice" type="number" min="0" step="0.01"></div>
-    </div>
-    <div class="row">
-     <div><label>Mevcut stok</label><input id="stockQuantity" type="number" step="0.01" value="0"></div>
-     <div><label>Kritik stok</label><input id="criticalStock" type="number" step="0.01" value="0"></div>
-    </div>
-    <label>Birim</label><select id="productUnit"><option>adet</option><option>kg</option><option>gram</option><option>litre</option><option>paket</option><option>kutu</option><option>metre</option></select>
-    <label>Açıklama</label><textarea id="productDescription"></textarea>
-    <button class="add">Ürün Kaydet</button>
-   </form>
-  </div>
-  <h2>Stok Listesi</h2><div class="panel" id="productList"></div>
-  <div class="panel">
-   <h2 style="margin-top:0">Stok Hareketi</h2>
-   <form id="stockForm">
-    <label>Ürün</label><select id="stockProduct" required></select>
-    <label>Hareket türü</label><select id="stockMovementType"><option value="entry">Stok Girişi</option><option value="exit">Stok Çıkışı</option><option value="adjustment">Stok Düzeltme</option></select>
-    <label>Miktar</label><input id="stockMovementQuantity" type="number" min="0.01" step="0.01" required>
-    <label>Tarih</label><input id="stockMovementDate" type="date" required>
-    <label>Açıklama</label><input id="stockMovementDescription">
-    <button class="add">Stok Hareketini Kaydet</button>
-   </form>
-  </div>
- </section>
-
- <section id="settingsPage" hidden>
-  <h2>İşletme Bilgileri</h2>
-  <div class="panel">
-   <form id="settingsForm">
-    <label>İşletme adı</label><input id="businessName">
-    <label>Yetkili adı</label><input id="ownerName">
-    <label>Telefon</label><input id="businessPhone" type="tel">
-    <label>E-posta</label><input id="businessEmail" type="email">
-    <label>Adres</label><textarea id="businessAddress"></textarea>
-    <label>Vergi numarası</label><input id="businessTax">
-    <label>Para birimi</label><select id="businessCurrency"><option value="TRY">Türk Lirası (₺)</option><option value="USD">Dolar ($)</option><option value="EUR">Euro (€)</option></select>
-    <button class="add">İşletme Bilgilerini Kaydet</button>
-   </form>
-  </div>
- </section>
 </main>
-<footer><strong>İşletme Cepte</strong> · İşletme yönetim paneli</footer>
+
+<footer>İşletme Cepte · İşletme yönetim paneli</footer>
 
 <script>
+"use strict";
 
-const SUPABASE_URL = "https://ownwvicgdqfuzztneypm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-";
+/* BAĞLANTI */
+const SUPABASE_URL="https://ownwvicgdqfuzztneypm.supabase.co";
+const SUPABASE_KEY="sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+/* UYGULAMA VERİLERİ */
+let currentUser=null;
+let transactions=[],employees=[],salaryPayments=[],salaryAdvances=[];
+let accounts=[],transfers=[],contacts=[],debts=[],debtPayments=[];
+let products=[],stockMovements=[];
+let currency="TRY";
+let financeFilter="all";
+let loading=false;
 
-let currentUser = null;
-let transactions = [];
-let employees = [];
-let accounts = [];
-let contacts = [];
-let debts = [];
-let products = [];
-let transfers = [];
-let salaryPayments = [];
-let salaryAdvances = [];
-let stockMovements = [];
-let debtPayments = [];
+const $=id=>document.getElementById(id);
+const val=id=>($(id)?.value??"").trim();
+const num=id=>Number(val(id))||0;
+const today=()=>new Date().toLocaleDateString("en-CA");
+const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency}).format(Number(n)||0);
 
-const $ = id => document.getElementById(id);
-const el = (...ids) => ids.map($).find(Boolean);
-
-function val(...ids) {
-  const node = el(...ids);
-  return node ? node.value.trim() : "";
+function msg(s){alert(s)}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function set(id,value){if($(id))$(id).textContent=value}
+function showAuth(){
+ $("authPanel").hidden=false;
+ $("appMain").hidden=true;
+ $("userArea").hidden=true;
+}
+function showApp(){
+ $("authPanel").hidden=true;
+ $("appMain").hidden=false;
+ $("userArea").hidden=false;
+ set("accountEmail",currentUser?.email||"");
+}
+function recordHTML(title,detail,amount,buttons=""){
+ return `<div class="record"><div class="record-info"><strong>${safe(title)}</strong><small>${safe(detail)}</small></div>${amount!==null?`<strong>${safe(amount)}</strong>`:""}<div class="record-actions">${buttons}</div></div>`;
+}
+function button(text,fn,id){
+ return `<button class="small ${fn==="delete"?"danger":"secondary"}" onclick="${fn}('${id}')">${text}</button>`;
 }
 
-function num(...ids) {
-  return Number(val(...ids)) || 0;
+/* OTURUM */
+async function signIn(){
+ const email=val("authEmail"),password=val("authPassword");
+ if(!email||!password)return msg("E-posta ve şifre gir.");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error)return msg(error.message);
+ currentUser=data.user;
+ showApp();
+ await loadAll();
+}
+async function signUp(){
+ const email=val("authEmail"),password=val("authPassword");
+ if(!email||!password)return msg("E-posta ve şifre gir.");
+ if(password.length<6)return msg("Şifre en az 6 karakter olmalı.");
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error)return msg(error.message);
+ if(data.session){
+  currentUser=data.user;showApp();await loadAll();
+ }else{
+  $("authMessage").textContent="Hesap oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.";
+ }
+}
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error)return msg(error.message);
+ currentUser=null;showAuth();
 }
 
-function setText(ids, value) {
-  const node = Array.isArray(ids) ? el(...ids) : $(ids);
-  if (node) node.textContent = value;
+/* VERİ OKUMA */
+async function read(table,order="created_at"){
+ const {data,error}=await db.from(table).select("*").eq("user_id",currentUser.id).order(order,{ascending:false});
+ if(error){console.error(table,error);throw new Error(table+": "+error.message)}
+ return data||[];
 }
-
-function money(value) {
-  return Number(value || 0).toLocaleString("tr-TR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }) + " ₺";
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
-}
-
-function notify(message) {
-  alert(message);
-}
-
-function showApp() {
-  if ($("authPanel")) $("authPanel").style.display = "none";
-  if ($("appMain")) $("appMain").style.display = "block";
-}
-
-function showAuth() {
-  if ($("authPanel")) $("authPanel").style.display = "block";
-  if ($("appMain")) $("appMain").style.display = "none";
-}
-
-async function checkSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error) {
-    notify(error.message);
-    return;
-  }
-
-  if (data.session) {
-    currentUser = data.session.user;
-    showApp();
-    await loadAll();
-  } else {
-    showAuth();
-  }
-}
-
-async function signIn() {
-  const email = val("loginEmail", "email");
-  const password = val("loginPassword", "password");
-
-  if (!email || !password) return notify("E-posta ve şifre gir.");
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) return notify(error.message);
-
-  currentUser = data.user;
-  showApp();
-  await loadAll();
-}
-
-async function signUp() {
-  const email = val("signupEmail", "registerEmail");
-  const password = val("signupPassword", "registerPassword");
-
-  if (!email || !password) return notify("E-posta ve şifre gir.");
-  if (password.length < 6) return notify("Şifre en az 6 karakter olmalı.");
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) return notify(error.message);
-
-  if (data.session) {
-    currentUser = data.user;
-    showApp();
-    await loadAll();
-  } else {
-    notify("Kayıt oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.");
-  }
-}
-
-async function signOut() {
-  await db.auth.signOut();
-  currentUser = null;
-  showAuth();
-}
-
-async function loadTable(table, setter, orderColumn = "created_at") {
-  const { data, error } = await db
-    .from(table)
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order(orderColumn, { ascending: false });
-
-  if (error) {
-    console.error(table, error);
-    return [];
-  }
-
-  setter(data || []);
-  return data || [];
-}
-
-async function loadAll() {
-  if (!currentUser) return;
-
-  await Promise.all([
-    loadTransactions(),
-    loadTable("employees", v => employees = v),
-    loadTable("salary_payments", v => salaryPayments = v, "payment_date"),
-    loadTable("salary_advances", v => salaryAdvances = v, "advance_date"),
-    loadTable("financial_accounts", v => accounts = v),
-    loadTable("account_transfers", v => transfers = v, "transfer_date"),
-    loadTable("business_contacts", v => contacts = v),
-    loadTable("business_debts", v => debts = v, "transaction_date"),
-    loadTable("debt_payments", v => debtPayments = v, "payment_date"),
-    loadTable("products", v => products = v),
-    loadTable("stock_movements", v => stockMovements = v, "movement_date")
+async function loadAll(){
+ if(!currentUser||loading)return;
+ loading=true;
+ try{
+  const results=await Promise.all([
+   read("transactions","transaction_date"),
+   read("employees"),
+   read("salary_payments","payment_date"),
+   read("salary_advances","advance_date"),
+   read("financial_accounts"),
+   read("account_transfers","transfer_date"),
+   read("business_contacts"),
+   read("business_debts","transaction_date"),
+   read("debt_payments","payment_date"),
+   read("products"),
+   read("stock_movements","movement_date")
   ]);
-
-  renderAll();
+  [transactions,employees,salaryPayments,salaryAdvances,accounts,transfers,contacts,debts,debtPayments,products,stockMovements]=results;
   await loadSettings();
+  renderAll();
+ }catch(e){msg("Veriler yüklenirken hata oluştu: "+e.message)}
+ finally{loading=false}
+}
+async function refresh(table,order,assign){
+ const data=await read(table,order);
+ assign(data);
 }
 
-async function loadTransactions() {
-  const { data, error } = await db
-    .from("transactions")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("transaction_date", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    notify("Finans kayıtları yüklenemedi: " + error.message);
-    return;
-  }
-
-  transactions = data || [];
+/* GENEL GÖRÜNÜM */
+function renderAll(){
+ renderFinance();renderEmployees();renderSalaries();renderAccounts();
+ renderContacts();renderDebts();renderProducts();
+}
+function renderFinance(){
+ const income=transactions.filter(x=>x.type==="income").reduce((s,x)=>s+Number(x.amount),0);
+ const expense=transactions.filter(x=>x.type==="expense").reduce((s,x)=>s+Number(x.amount),0);
+ set("income",money(income));set("expense",money(expense));
+ set("profit",money(income-expense));set("count",transactions.length);
+ const search=val("financeSearch").toLocaleLowerCase("tr-TR");
+ const rows=transactions.filter(x=>{
+  const match=financeFilter==="all"||x.type===financeFilter;
+  const text=(x.description+" "+(x.category||"")).toLocaleLowerCase("tr-TR");
+  return match&&text.includes(search);
+ });
+ $("records").innerHTML=rows.map(x=>recordHTML(
+  x.description,(x.category||"Genel")+" · "+x.transaction_date,
+  (x.type==="income"?"+":"-")+money(x.amount),
+  button("Sil","deleteTransaction",x.id)
+ )).join("")||'<p class="empty">Henüz finans kaydı yok.</p>';
+}
+async function addTransaction(e){
+ e.preventDefault();
+ const type=val("type"),description=val("description"),amount=num("amount");
+ if(!description||amount<=0)return msg("Açıklama ve geçerli tutar gir.");
+ const {error}=await db.from("transactions").insert({
+  user_id:currentUser.id,type,description,amount,
+  transaction_date:val("date")||today(),category:val("category")||"Genel"
+ });
+ if(error)return msg(error.message);
+ e.target.reset();$("date").value=today();
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderFinance();
+}
+async function deleteTransaction(id){
+ if(!confirm("Bu finans kaydını silmek istiyor musun?"))return;
+ const {error}=await db.from("transactions").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("transactions","transaction_date",v=>transactions=v);renderFinance();
 }
 
-function renderAll() {
-  renderFinance();
-  renderEmployees();
-  renderSalaries();
-  renderAccounts();
-  renderContacts();
-  renderDebts();
-  renderProducts();
+/* ÇALIŞANLAR */
+function renderEmployees(){
+ set("employeeCount",employees.length);
+ set("activeEmployeeCount",employees.filter(e=>e.is_active).length);
+ $("employeeList").innerHTML=employees.map(e=>recordHTML(
+  e.name,(e.role||"Personel")+" · "+(e.is_active?"Aktif":"Pasif")+" · Maaş: "+money(e.monthly_salary),
+  null,
+  button(e.is_active?"Pasifleştir":"Aktifleştir","toggleEmployee",e.id)+button("Sil","deleteEmployee",e.id)
+ )).join("")||'<p class="empty">Henüz çalışan eklenmedi.</p>';
+ ["salaryEmployee","advanceEmployee"].forEach(id=>{
+  const old=$(id).value;
+  $(id).innerHTML='<option value="">Çalışan seç</option>'+employees.filter(e=>e.is_active).map(e=>`<option value="${e.id}">${safe(e.name)}</option>`).join("");
+  $(id).value=old;
+ });
+}
+async function addEmployee(e){
+ e.preventDefault();
+ const name=val("employeeName");
+ if(!name)return msg("Çalışan adı gir.");
+ const {error}=await db.from("employees").insert({
+  user_id:currentUser.id,name,role:val("employeeRole"),phone:val("employeePhone"),
+  monthly_salary:num("employeeSalary"),start_date:val("employeeStart")||today(),is_active:true
+ });
+ if(error)return msg(error.message);
+ e.target.reset();
+ await refresh("employees","created_at",v=>employees=v);renderEmployees();
+}
+async function toggleEmployee(id){
+ const emp=employees.find(x=>x.id===id);if(!emp)return;
+ const {error}=await db.from("employees").update({is_active:!emp.is_active}).eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("employees","created_at",v=>employees=v);renderEmployees();
+}
+async function deleteEmployee(id){
+ if(salaryPayments.some(x=>x.employee_id===id)||salaryAdvances.some(x=>x.employee_id===id))
+  return msg("Bu çalışanın maaş veya avans geçmişi var. Geçmiş kayıtlar varken çalışan silinemez. Pasifleştirebilirsin.");
+ if(!confirm("Çalışan silinsin mi?"))return;
+ const {error}=await db.from("employees").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("employees","created_at",v=>employees=v);renderEmployees();
 }
 
-function renderFinance() {
-  const income = transactions
-    .filter(t => t.type === "income")
-    .reduce((s, t) => s + Number(t.amount), 0);
+/* MAAŞ VE AVANS */
+function renderSalaries(){
+ set("salaryTotal",money(salaryPayments.reduce((s,x)=>s+Number(x.amount),0)));
+ set("advanceTotal",money(salaryAdvances.reduce((s,x)=>s+Number(x.amount),0)));
+ $("salaryList").innerHTML=salaryPayments.map(x=>{
+  const emp=employees.find(e=>e.id===x.employee_id);
+  return recordHTML(emp?.name||"Çalışan","Maaş · "+x.payment_date,money(x.amount),button("Sil","deleteSalary",x.id));
+ }).join("")||'<p class="empty">Maaş ödemesi yok.</p>';
+ $("advanceList").innerHTML=salaryAdvances.map(x=>{
+  const emp=employees.find(e=>e.id===x.employee_id);
+  return recordHTML(emp?.name||"Çalışan","Avans · "+x.advance_date,money(x.amount),button("Sil","deleteAdvance",x.id));
+ }).join("")||'<p class="empty">Avans kaydı yok.</p>';
+}
+async function addSalary(e){
+ e.preventDefault();
+ const employee_id=val("salaryEmployee"),amount=num("salaryAmount"),payment_date=val("salaryDate")||today();
+ if(!employee_id||amount<=0)return msg("Çalışan ve tutar seç.");
+ const {data,error}=await db.from("salary_payments").insert({
+  user_id:currentUser.id,employee_id,amount,payment_date,note:val("salaryNote")
+ }).select().single();
+ if(error)return msg(error.message);
+ const {error:txError}=await db.from("transactions").insert({
+  user_id:currentUser.id,local_id:"salary-"+data.id,type:"expense",
+  description:"Personel maaşı",amount,transaction_date:payment_date,category:"Maaş"
+ });
+ if(txError){
+  await db.from("salary_payments").delete().eq("id",data.id).eq("user_id",currentUser.id);
+  return msg("Maaş kaydı finans sistemine eklenemedi: "+txError.message);
+ }
+ e.target.reset();$("salaryDate").value=today();
+ await refresh("salary_payments","payment_date",v=>salaryPayments=v);
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderSalaries();renderFinance();msg("Maaş ödemesi kaydedildi.");
+}
+async function addAdvance(e){
+ e.preventDefault();
+ const employee_id=val("advanceEmployee"),amount=num("advanceAmount"),advance_date=val("advanceDate")||today();
+ if(!employee_id||amount<=0)return msg("Çalışan ve tutar seç.");
+ const {data,error}=await db.from("salary_advances").insert({
+  user_id:currentUser.id,employee_id,amount,advance_date,note:val("advanceNote")
+ }).select().single();
+ if(error)return msg(error.message);
+ const {error:txError}=await db.from("transactions").insert({
+  user_id:currentUser.id,local_id:"advance-"+data.id,type:"expense",
+  description:"Personel avansı",amount,transaction_date:advance_date,category:"Avans"
+ });
+ if(txError){
+  await db.from("salary_advances").delete().eq("id",data.id).eq("user_id",currentUser.id);
+  return msg("Avans finans sistemine eklenemedi: "+txError.message);
+ }
+ e.target.reset();$("advanceDate").value=today();
+ await refresh("salary_advances","advance_date",v=>salaryAdvances=v);
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderSalaries();renderFinance();msg("Avans kaydedildi.");
+}
+async function deleteLinked(prefix,id){
+ const {error}=await db.from("transactions").delete().eq("user_id",currentUser.id).eq("local_id",prefix+id);
+ if(error)throw error;
+}
+async function deleteSalary(id){
+ if(!confirm("Maaş kaydı ve bağlı finans gideri silinsin mi?"))return;
+ const {error}=await db.from("salary_payments").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ try{await deleteLinked("salary-",id)}catch(e){return msg("Maaş silindi ancak bağlı gider silinemedi: "+e.message)}
+ await refresh("salary_payments","payment_date",v=>salaryPayments=v);
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderSalaries();renderFinance();
+}
+async function deleteAdvance(id){
+ if(!confirm("Avans kaydı ve bağlı finans gideri silinsin mi?"))return;
+ const {error}=await db.from("salary_advances").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ try{await deleteLinked("advance-",id)}catch(e){return msg("Avans silindi ancak bağlı gider silinemedi: "+e.message)}
+ await refresh("salary_advances","advance_date",v=>salaryAdvances=v);
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderSalaries();renderFinance();
+}
 
-  const expense = transactions
-    .filter(t => t.type === "expense")
-    .reduce((s, t) => s + Number(t.amount), 0);
+/* KASA VE BANKA */
+function accountBalance(id){
+ const a=accounts.find(x=>x.id===id);if(!a)return 0;
+ let b=Number(a.opening_balance)||0;
+ transfers.forEach(t=>{
+  if(t.from_account_id===id)b-=Number(t.amount);
+  if(t.to_account_id===id)b+=Number(t.amount);
+ });
+ return b;
+}
+function renderAccounts(){
+ $("accountList").innerHTML=accounts.map(a=>recordHTML(
+  a.name,a.account_type==="cash"?"Nakit Kasa":a.account_type==="bank"?"Banka":"Diğer",
+  money(accountBalance(a.id)),button("Sil","deleteAccount",a.id)
+ )).join("")||'<p class="empty">Henüz hesap eklenmedi.</p>';
+ set("accountTotal",money(accounts.reduce((s,a)=>s+accountBalance(a.id),0)));
+ ["fromAccount","toAccount"].forEach(id=>{
+  const old=$(id).value;
+  $(id).innerHTML='<option value="">Hesap seç</option>'+accounts.filter(a=>a.is_active).map(a=>`<option value="${a.id}">${safe(a.name)}</option>`).join("");
+  $(id).value=old;
+ });
+}
+async function addAccount(e){
+ e.preventDefault();
+ const name=val("accountName");if(!name)return msg("Hesap adı gir.");
+ const {error}=await db.from("financial_accounts").insert({
+  user_id:currentUser.id,name,account_type:val("accountType"),
+  opening_balance:num("accountBalance"),description:val("accountDescription"),is_active:true
+ });
+ if(error)return msg(error.message);
+ e.target.reset();
+ await refresh("financial_accounts","created_at",v=>accounts=v);renderAccounts();
+}
+async function deleteAccount(id){
+ if(transfers.some(t=>t.from_account_id===id||t.to_account_id===id))
+  return msg("Bu hesapta transfer geçmişi var. Transfer geçmişi olan hesap silinemez.");
+ if(!confirm("Hesap silinsin mi?"))return;
+ const {error}=await db.from("financial_accounts").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("financial_accounts","created_at",v=>accounts=v);renderAccounts();
+}
+async function addTransfer(e){
+ e.preventDefault();
+ const from=val("fromAccount"),to=val("toAccount"),amount=num("transferAmount");
+ if(!from||!to||from===to||amount<=0)return msg("İki farklı hesap ve geçerli tutar seç.");
+ if(accountBalance(from)<amount)return msg("Kaynak hesapta yeterli bakiye yok.");
+ const {error}=await db.from("account_transfers").insert({
+  user_id:currentUser.id,from_account_id:from,to_account_id:to,amount,
+  transfer_date:val("transferDate")||today(),
+  description:val("transferDescription")||"Hesaplar arası transfer"
+ });
+ if(error)return msg(error.message);
+ e.target.reset();$("transferDate").value=today();
+ await refresh("account_transfers","transfer_date",v=>transfers=v);renderAccounts();
+}
 
-  setText(["totalIncome", "incomeTotal", "financeIncome"], money(income));
-  setText(["totalExpense", "expenseTotal", "financeExpense"], money(expense));
-  setText(["netProfit", "totalProfit", "financeProfit"], money(income - expense));
-  setText(["transactionCount", "totalTransactions"], transactions.length);
+/* CARİLER */
+function renderContacts(){
+ $("contactList").innerHTML=contacts.map(c=>recordHTML(
+  c.name,(c.party_type==="customer"?"Müşteri":c.party_type==="supplier"?"Tedarikçi":"Müşteri ve Tedarikçi")+" · "+(c.phone||"Telefon yok"),
+  null,button("Sil","deleteContact",c.id)
+ )).join("")||'<p class="empty">Henüz cari kaydı yok.</p>';
+ const old=$("debtContact").value;
+ $("debtContact").innerHTML='<option value="">Cari seç</option>'+contacts.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+ $("debtContact").value=old;
+}
+async function addContact(e){
+ e.preventDefault();
+ const name=val("contactName");if(!name)return msg("Cari adı gir.");
+ const {error}=await db.from("business_contacts").insert({
+  user_id:currentUser.id,party_type:val("contactType"),name,
+  phone:val("contactPhone"),email:val("contactEmail"),address:val("contactAddress"),
+  tax_number:val("contactTax"),notes:val("contactNotes")
+ });
+ if(error)return msg(error.message);
+ e.target.reset();
+ await refresh("business_contacts","created_at",v=>contacts=v);
+ renderContacts();
+}
+async function deleteContact(id){
+ if(debts.some(d=>d.contact_id===id))return msg("Bu cariye bağlı borç/alacak kaydı var. Önce bu kayıtları kontrol et.");
+ if(!confirm("Cari kaydı silinsin mi?"))return;
+ const {error}=await db.from("business_contacts").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("business_contacts","created_at",v=>contacts=v);renderContacts();
+}
 
-  const list = el("transactionList", "transactionsList", "financeList");
-  if (!list) return;
+/* BORÇ VE ALACAK */
+function remaining(d){return Math.max(0,Number(d.amount)-Number(d.paid_amount||0))}
+function renderDebts(){
+ const rec=debts.filter(d=>d.debt_type==="receivable").reduce((s,d)=>s+remaining(d),0);
+ const pay=debts.filter(d=>d.debt_type==="payable").reduce((s,d)=>s+remaining(d),0);
+ set("receivableTotal",money(rec));set("payableTotal",money(pay));
+ set("openDebtCount",debts.filter(d=>remaining(d)>0).length);
+ $("debtList").innerHTML=debts.map(d=>{
+  const c=contacts.find(x=>x.id===d.contact_id);
+  const detail=(d.debt_type==="receivable"?"Alacağım var":"Borçluyum")+" · "+(c?.name||"Cari belirtilmedi")+" · Vade: "+(d.due_date||"Yok")+" · Ödenen: "+money(d.paid_amount)+" · Kalan: "+money(remaining(d));
+  return recordHTML(d.description,detail,money(d.amount),
+   button("Ödeme","payDebt",d.id)+button("Sil","deleteDebt",d.id));
+ }).join("")||'<p class="empty">Borç veya alacak kaydı yok.</p>';
+}
+async function addDebt(e){
+ e.preventDefault();
+ const amount=num("debtAmount"),description=val("debtDescription");
+ if(!description||amount<=0)return msg("Açıklama ve tutar gir.");
+ const {error}=await db.from("business_debts").insert({
+  user_id:currentUser.id,contact_id:val("debtContact")||null,
+  debt_type:val("debtType"),description,amount,paid_amount:0,
+  transaction_date:val("debtDate")||today(),due_date:val("debtDueDate")||null,status:"open"
+ });
+ if(error)return msg(error.message);
+ e.target.reset();$("debtDate").value=today();
+ await refresh("business_debts","transaction_date",v=>debts=v);renderDebts();
+}
+async function payDebt(id){
+ const d=debts.find(x=>x.id===id);if(!d)return;
+ const left=remaining(d);if(left<=0)return msg("Bu kayıt tamamen kapatılmış.");
+ const answer=prompt("Ödeme tutarı. Kalan: "+money(left));
+ if(answer===null)return;
+ const amount=Number(answer.replace(",","."));
+ if(!Number.isFinite(amount)||amount<=0||amount>left)return msg("Geçersiz ödeme tutarı.");
+ const date=prompt("Ödeme tarihi (YYYY-AA-GG):",today());
+ if(date===null)return;
+ const {data,error}=await db.from("debt_payments").insert({
+  user_id:currentUser.id,debt_id:id,amount,payment_date:date||today(),note:""
+ }).select().single();
+ if(error)return msg(error.message);
+ const paid=Number(d.paid_amount||0)+amount;
+ const {error:updateError}=await db.from("business_debts").update({
+  paid_amount:paid,status:paid>=Number(d.amount)?"paid":"partial"
+ }).eq("id",id).eq("user_id",currentUser.id);
+ if(updateError){
+  await db.from("debt_payments").delete().eq("id",data.id).eq("user_id",currentUser.id);
+  return msg("Ödeme güncellenemedi: "+updateError.message);
+ }
+ await refresh("business_debts","transaction_date",v=>debts=v);
+ await refresh("debt_payments","payment_date",v=>debtPayments=v);
+ renderDebts();msg("Ödeme kaydedildi.");
+}
+async function deleteDebt(id){
+ const has=debtPayments.some(x=>x.debt_id===id);
+ if(!confirm(has?"Bu borç/alacak ve ödeme geçmişi silinsin mi?":"Bu borç/alacak silinsin mi?"))return;
+ if(has){
+  const {error}=await db.from("debt_payments").delete().eq("debt_id",id).eq("user_id",currentUser.id);
+  if(error)return msg(error.message);
+ }
+ const {error}=await db.from("business_debts").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("business_debts","transaction_date",v=>debts=v);
+ await refresh("debt_payments","payment_date",v=>debtPayments=v);
+ renderDebts();
+}
 
-  const search = val("transactionSearch", "financeSearch").toLocaleLowerCase("tr-TR");
-  const typeFilter = val("transactionFilter", "financeFilter");
-
-  const filtered = transactions.filter(t => {
-    const matchesSearch =
-      !search ||
-      (t.description || "").toLocaleLowerCase("tr-TR").includes(search) ||
-      (t.category || "").toLocaleLowerCase("tr-TR").includes(search);
-
-    const matchesType = !typeFilter || typeFilter === "all" || t.type === typeFilter;
-    return matchesSearch && matchesType;
+/* ÜRÜN VE STOK */
+function renderProducts(){
+ set("productCount",products.filter(p=>p.is_active).length);
+ set("lowStockCount",products.filter(p=>p.is_active&&Number(p.stock_quantity)<=Number(p.critical_stock)).length);
+ $("productList").innerHTML=products.filter(p=>p.is_active).map(p=>recordHTML(
+  p.name,(p.category||"Genel")+" · Stok: "+p.stock_quantity+" "+p.unit+" · Kritik: "+p.critical_stock,
+  "Alış "+money(p.purchase_price)+" / Satış "+money(p.sale_price),
+  button("Pasifleştir","deleteProduct",p.id)
+ )).join("")||'<p class="empty">Henüz ürün eklenmedi.</p>';
+ const old=$("stockProduct").value;
+ $("stockProduct").innerHTML='<option value="">Ürün seç</option>'+products.filter(p=>p.is_active).map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join("");
+ $("stockProduct").value=old;
+}
+async function addProduct(e){
+ e.preventDefault();
+ const name=val("productName");if(!name)return msg("Ürün adı gir.");
+ const quantity=num("stockQuantity");
+ const {data,error}=await db.from("products").insert({
+  user_id:currentUser.id,name,barcode:val("productBarcode"),category:val("productCategory"),
+  purchase_price:num("purchasePrice"),sale_price:num("salePrice"),
+  stock_quantity:quantity,critical_stock:num("criticalStock"),
+  unit:val("productUnit")||"adet",description:val("productDescription"),is_active:true
+ }).select().single();
+ if(error)return msg(error.message);
+ if(quantity>0){
+  const {error:moveError}=await db.from("stock_movements").insert({
+   user_id:currentUser.id,product_id:data.id,movement_type:"entry",
+   quantity,movement_date:today(),description:"İlk stok girişi"
   });
-
-  if (!filtered.length) {
-    list.innerHTML = '<p class="empty">Henüz kayıt bulunmuyor.</p>';
-    return;
+  if(moveError){
+   msg("Ürün eklendi ancak ilk stok hareketi kaydedilemedi: "+moveError.message);
   }
-
-  list.innerHTML = filtered.map(t => `
-    <div class="record">
-      <div>
-        <strong>${escapeHTML(t.description)}</strong>
-        <small>${escapeHTML(t.category || "Genel")} · ${escapeHTML(t.transaction_date || "")}</small>
-      </div>
-      <strong class="${t.type === "income" ? "positive" : "negative"}">
-        ${t.type === "income" ? "+" : "-"}${money(t.amount)}
-      </strong>
-      <button type="button" onclick="deleteTransaction('${t.id}')">Sil</button>
-    </div>
-  `).join("");
+ }
+ e.target.reset();$("stockQuantity").value=0;$("criticalStock").value=0;
+ await refresh("products","created_at",v=>products=v);
+ await refresh("stock_movements","movement_date",v=>stockMovements=v);
+ renderProducts();
+}
+async function deleteProduct(id){
+ if(!confirm("Ürün pasifleştirilsin mi? Geçmiş stok kayıtları korunacak."))return;
+ const {error}=await db.from("products").update({is_active:false}).eq("id",id).eq("user_id",currentUser.id);
+ if(error)return msg(error.message);
+ await refresh("products","created_at",v=>products=v);renderProducts();
+}
+async function addStockMovement(e){
+ e.preventDefault();
+ const id=val("stockProduct"),type=val("stockMovementType"),quantity=num("stockMovementQuantity");
+ const p=products.find(x=>x.id===id);
+ if(!p)return msg("Ürün seç.");
+ if(quantity<=0)return msg("Geçerli miktar gir.");
+ let next=Number(p.stock_quantity)||0;
+ if(type==="entry")next+=quantity;
+ if(type==="exit")next-=quantity;
+ if(type==="adjustment")next=quantity;
+ if(next<0)return msg("Stokta yeterli ürün yok.");
+ const {error:updateError}=await db.from("products").update({stock_quantity:next}).eq("id",id).eq("user_id",currentUser.id);
+ if(updateError)return msg(updateError.message);
+ const {error:moveError}=await db.from("stock_movements").insert({
+  user_id:currentUser.id,product_id:id,movement_type:type,quantity,
+  movement_date:val("stockMovementDate")||today(),description:val("stockMovementDescription")
+ });
+ if(moveError){
+  await db.from("products").update({stock_quantity:p.stock_quantity}).eq("id",id).eq("user_id",currentUser.id);
+  return msg("Stok hareketi kaydedilemedi: "+moveError.message);
+ }
+ e.target.reset();$("stockMovementDate").value=today();
+ await refresh("products","created_at",v=>products=v);
+ await refresh("stock_movements","movement_date",v=>stockMovements=v);
+ renderProducts();msg("Stok güncellendi.");
 }
 
-async function addTransaction(event) {
-  event?.preventDefault();
+/* İŞLETME AYARLARI */
+async function loadSettings(){
+ const {data,error}=await db.from("business_settings").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error)throw new Error("İşletme ayarları: "+error.message);
+ if(!data)return;
+ $("businessName").value=data.business_name||"";
+ $("ownerName").value=data.owner_name||"";
+ $("businessPhone").value=data.phone||"";
+ $("businessEmail").value=data.email||"";
+ $("businessAddress").value=data.address||"";
+ $("businessTax").value=data.tax_number||"";
+ $("businessCurrency").value=data.currency||"TRY";
+ currency=data.currency||"TRY";
+}
+async function saveSettings(e){
+ e.preventDefault();
+ const chosen=val("businessCurrency")||"TRY";
+ const {error}=await db.from("business_settings").upsert({
+  user_id:currentUser.id,business_name:val("businessName"),owner_name:val("ownerName"),
+  phone:val("businessPhone"),email:val("businessEmail"),address:val("businessAddress"),
+  tax_number:val("businessTax"),currency:chosen,updated_at:new Date().toISOString()
+ },{onConflict:"user_id"});
+ if(error)return msg(error.message);
+ currency=chosen;renderAll();msg("İşletme bilgileri kaydedildi.");
+}
 
-  const type = val("transactionType", "financeType", "type");
-  const description = val("transactionDescription", "financeDescription", "description");
-  const amount = num("transactionAmount", "financeAmount", "amount");
-  const date = val("transactionDate", "financeDate") || today();
-  const category = val("transactionCategory", "financeCategory", "category") || "Genel";
-
-  if (!["income", "expense"].includes(type)) return notify("İşlem türünü seç.");
-  if (!description || amount <= 0) return notify("Açıklama ve geçerli tutar gir.");
-
-  const { error } = await db.from("transactions").insert({
-    user_id: currentUser.id,
-    type,
-    description,
-    amount,
-    transaction_date: date,
-    category
+/* NAVİGASYON */
+function setupNavigation(){
+ document.querySelectorAll("[data-page]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
+   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+   btn.classList.add("active");
+   const target=$(btn.dataset.page+"Page");
+   if(target)target.classList.add("active");
   });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTransactions();
-  renderFinance();
-  notify("İşlem kaydedildi.");
+ });
 }
 
-async function deleteTransaction(id) {
-  if (!confirm("Bu finans kaydını silmek istiyor musun?")) return;
-
-  const { error } = await db.from("transactions")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await loadTransactions();
-  renderFinance();
-}
-
-function renderEmployees() {
-  const list = el("employeeList", "employeesList");
-  if (!list) return;
-
-  list.innerHTML = employees.map(e => `
-    <div class="record">
-      <div>
-        <strong>${escapeHTML(e.name)}</strong>
-        <small>${escapeHTML(e.role || "Personel")} · ${money(e.monthly_salary)}</small>
-        <small>${e.is_active ? "Aktif" : "Pasif"}</small>
-      </div>
-      <button type="button" onclick="toggleEmployee('${e.id}', ${!e.is_active})">
-        ${e.is_active ? "Pasifleştir" : "Aktifleştir"}
-      </button>
-      <button type="button" onclick="deleteEmployee('${e.id}')">Sil</button>
-    </div>
-  `).join("") || '<p class="empty">Henüz personel eklenmedi.</p>';
-
-  const selects = ["salaryEmployee", "advanceEmployee", "salaryEmployeeId", "advanceEmployeeId"];
-  selects.forEach(id => {
-    const node = $(id);
-    if (!node) return;
-    const old = node.value;
-    node.innerHTML = '<option value="">Personel seç</option>' +
-      employees.filter(e => e.is_active).map(e =>
-        `<option value="${e.id}">${escapeHTML(e.name)}</option>`
-      ).join("");
-    node.value = old;
-  });
-}
-
-async function addEmployee(event) {
-  event?.preventDefault();
-
-  const name = val("employeeName", "newEmployeeName");
-  const role = val("employeeRole", "employeePosition");
-  const phone = val("employeePhone");
-  const salary = num("employeeSalary", "monthlySalary");
-  const start = val("employeeStartDate", "employeeStart") || today();
-
-  if (!name) return notify("Personel adı gir.");
-  if (salary < 0) return notify("Maaş tutarı geçersiz.");
-
-  const { error } = await db.from("employees").insert({
-    user_id: currentUser.id,
-    name,
-    role,
-    phone,
-    monthly_salary: salary,
-    start_date: start,
-    is_active: true
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("employees", v => employees = v);
-  renderEmployees();
-  notify("Personel eklendi.");
-}
-
-async function toggleEmployee(id, active) {
-  const { error } = await db.from("employees")
-    .update({ is_active: active })
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await loadTable("employees", v => employees = v);
-  renderEmployees();
-}
-
-async function deleteEmployee(id) {
-  if (!confirm("Personeli silmek istiyor musun? Maaş ve avans geçmişi etkilenebilir.")) return;
-
-  const { error } = await db.from("employees")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (error) return notify("Personel silinemedi. Önce maaş ve avans kayıtlarını kontrol et. " + error.message);
-
-  await loadTable("employees", v => employees = v);
-  renderEmployees();
-}
-
-function renderSalaries() {
-  const salaryList = el("salaryList", "salaryPaymentList");
-  const advanceList = el("advanceList", "salaryAdvanceList");
-
-  if (salaryList) {
-    salaryList.innerHTML = salaryPayments.map(p => {
-      const employee = employees.find(e => e.id === p.employee_id);
-      return `
-        <div class="record">
-          <div>
-            <strong>${escapeHTML(employee?.name || "Personel")}</strong>
-            <small>Maaş · ${escapeHTML(p.payment_date)}</small>
-          </div>
-          <strong>${money(p.amount)}</strong>
-          <button type="button" onclick="deleteSalary('${p.id}')">Sil</button>
-        </div>
-      `;
-    }).join("") || '<p class="empty">Maaş ödemesi yok.</p>';
-  }
-
-  if (advanceList) {
-    advanceList.innerHTML = salaryAdvances.map(a => {
-      const employee = employees.find(e => e.id === a.employee_id);
-      return `
-        <div class="record">
-          <div>
-            <strong>${escapeHTML(employee?.name || "Personel")}</strong>
-            <small>Avans · ${escapeHTML(a.advance_date)}</small>
-          </div>
-          <strong>${money(a.amount)}</strong>
-          <button type="button" onclick="deleteAdvance('${a.id}')">Sil</button>
-        </div>
-      `;
-    }).join("") || '<p class="empty">Avans kaydı yok.</p>';
-  }
-
-  const totalSalary = salaryPayments.reduce((s, p) => s + Number(p.amount), 0);
-  const totalAdvance = salaryAdvances.reduce((s, a) => s + Number(a.amount), 0);
-  setText(["salaryTotal", "totalSalary"], money(totalSalary));
-  setText(["advanceTotal", "totalAdvance"], money(totalAdvance));
-}
-
-async function addSalary(event) {
-  event?.preventDefault();
-
-  const employeeId = val("salaryEmployee", "salaryEmployeeId");
-  const amount = num("salaryAmount", "paymentAmount");
-  const date = val("salaryDate", "paymentDate") || today();
-  const note = val("salaryNote", "paymentNote");
-
-  if (!employeeId || amount <= 0) return notify("Personel ve geçerli ödeme tutarı seç.");
-
-  const { data, error } = await db.from("salary_payments").insert({
-    user_id: currentUser.id,
-    employee_id: employeeId,
-    amount,
-    payment_date: date,
-    note
-  }).select().single();
-
-  if (error) return notify(error.message);
-
-  const transaction = await db.from("transactions").insert({
-    user_id: currentUser.id,
-    local_id: "salary-" + data.id,
-    type: "expense",
-    description: "Personel maaşı",
-    amount,
-    transaction_date: date,
-    category: "Maaş"
-  });
-
-  if (transaction.error) {
-    await db.from("salary_payments").delete().eq("id", data.id).eq("user_id", currentUser.id);
-    return notify("Maaş kaydı finans sistemine eklenemedi: " + transaction.error.message);
-  }
-
-  event?.target?.reset();
-  await reloadSalaryData();
-  notify("Maaş ödemesi kaydedildi.");
-}
-
-async function addAdvance(event) {
-  event?.preventDefault();
-
-  const employeeId = val("advanceEmployee", "advanceEmployeeId");
-  const amount = num("advanceAmount");
-  const date = val("advanceDate") || today();
-  const note = val("advanceNote");
-
-  if (!employeeId || amount <= 0) return notify("Personel ve geçerli avans tutarı gir.");
-
-  const { data, error } = await db.from("salary_advances").insert({
-    user_id: currentUser.id,
-    employee_id: employeeId,
-    amount,
-    advance_date: date,
-    note
-  }).select().single();
-
-  if (error) return notify(error.message);
-
-  const transaction = await db.from("transactions").insert({
-    user_id: currentUser.id,
-    local_id: "advance-" + data.id,
-    type: "expense",
-    description: "Personel avansı",
-    amount,
-    transaction_date: date,
-    category: "Avans"
-  });
-
-  if (transaction.error) {
-    await db.from("salary_advances").delete().eq("id", data.id).eq("user_id", currentUser.id);
-    return notify("Avans finans sistemine eklenemedi: " + transaction.error.message);
-  }
-
-  event?.target?.reset();
-  await reloadSalaryData();
-  notify("Avans kaydedildi.");
-}
-
-async function reloadSalaryData() {
-  await Promise.all([
-    loadTable("salary_payments", v => salaryPayments = v, "payment_date"),
-    loadTable("salary_advances", v => salaryAdvances = v, "advance_date"),
-    loadTransactions()
-  ]);
-  renderSalaries();
-  renderFinance();
-}
-
-async function deleteLinkedTransaction(prefix, id) {
-  await db.from("transactions")
-    .delete()
-    .eq("user_id", currentUser.id)
-    .eq("local_id", prefix + id);
-}
-
-async function deleteSalary(id) {
-  if (!confirm("Maaş kaydı ve bağlı gider silinsin mi?")) return;
-
-  const { error } = await db.from("salary_payments")
-    .delete().eq("id", id).eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await deleteLinkedTransaction("salary-", id);
-  await reloadSalaryData();
-}
-
-async function deleteAdvance(id) {
-  if (!confirm("Avans kaydı ve bağlı gider silinsin mi?")) return;
-
-  const { error } = await db.from("salary_advances")
-    .delete().eq("id", id).eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await deleteLinkedTransaction("advance-", id);
-  await reloadSalaryData();
-}
-
-function accountBalance(accountId) {
-  const account = accounts.find(a => a.id === accountId);
-  if (!account) return 0;
-
-  let balance = Number(account.opening_balance || 0);
-
-  transfers.forEach(t => {
-    if (t.from_account_id === accountId) balance -= Number(t.amount);
-    if (t.to_account_id === accountId) balance += Number(t.amount);
-  });
-
-  return balance;
-}
-
-function renderAccounts() {
-  const list = el("accountList", "accountsList");
-  if (list) {
-    list.innerHTML = accounts.map(a => `
-      <div class="record">
-        <div>
-          <strong>${escapeHTML(a.name)}</strong>
-          <small>${escapeHTML(a.account_type)}</small>
-        </div>
-        <strong>${money(accountBalance(a.id))}</strong>
-        <button type="button" onclick="deleteAccount('${a.id}')">Sil</button>
-      </div>
-    `).join("") || '<p class="empty">Henüz kasa veya banka hesabı yok.</p>';
-  }
-
-  ["transferFrom", "transferTo", "transferFromAccount", "transferToAccount"].forEach(id => {
-    const node = $(id);
-    if (!node) return;
-    const old = node.value;
-    node.innerHTML = '<option value="">Hesap seç</option>' +
-      accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)}</option>`).join("");
-    node.value = old;
-  });
-
-  const total = accounts.reduce((s, a) => s + accountBalance(a.id), 0);
-  setText(["totalAccountBalance", "accountTotal"], money(total));
-}
-
-async function addAccount(event) {
-  event?.preventDefault();
-
-  const name = val("accountName", "newAccountName");
-  const type = val("accountType", "newAccountType") || "cash";
-  const opening = num("accountOpeningBalance", "openingBalance");
-  const description = val("accountDescription");
-
-  if (!name) return notify("Hesap adı gir.");
-
-  const { error } = await db.from("financial_accounts").insert({
-    user_id: currentUser.id,
-    name,
-    account_type: type,
-    opening_balance: opening,
-    description,
-    is_active: true
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("financial_accounts", v => accounts = v);
-  renderAccounts();
-  notify("Hesap oluşturuldu.");
-}
-
-async function deleteAccount(id) {
-  if (transfers.some(t => t.from_account_id === id || t.to_account_id === id)) {
-    return notify("Bu hesapta transfer geçmişi var. Önce transfer kayıtlarını kontrol et.");
-  }
-
-  if (!confirm("Hesap silinsin mi?")) return;
-
-  const { error } = await db.from("financial_accounts")
-    .delete().eq("id", id).eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await loadTable("financial_accounts", v => accounts = v);
-  renderAccounts();
-}
-
-async function addTransfer(event) {
-  event?.preventDefault();
-
-  const from = val("transferFrom", "transferFromAccount");
-  const to = val("transferTo", "transferToAccount");
-  const amount = num("transferAmount");
-  const date = val("transferDate") || today();
-  const description = val("transferDescription") || "Hesaplar arası transfer";
-
-  if (!from || !to || from === to || amount <= 0) {
-    return notify("İki farklı hesap ve geçerli tutar seç.");
-  }
-
-  if (accountBalance(from) < amount) {
-    return notify("Kaynak hesapta yeterli bakiye yok.");
-  }
-
-  const { error } = await db.from("account_transfers").insert({
-    user_id: currentUser.id,
-    from_account_id: from,
-    to_account_id: to,
-    amount,
-    transfer_date: date,
-    description
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("account_transfers", v => transfers = v, "transfer_date");
-  renderAccounts();
-  notify("Transfer kaydedildi.");
-}
-
-function renderContacts() {
-  const list = el("contactList", "contactsList");
-  if (!list) return;
-
-  list.innerHTML = contacts.map(c => `
-    <div class="record">
-      <div>
-        <strong>${escapeHTML(c.name)}</strong>
-        <small>${c.party_type === "customer" ? "Müşteri" : "Tedarikçi"}</small>
-        <small>${escapeHTML(c.phone || "")}</small>
-      </div>
-      <button type="button" onclick="deleteContact('${c.id}')">Sil</button>
-    </div>
-  `).join("") || '<p class="empty">Henüz müşteri veya tedarikçi yok.</p>';
-
-  ["debtContact", "debtContactId"].forEach(id => {
-    const node = $(id);
-    if (!node) return;
-    const old = node.value;
-    node.innerHTML = '<option value="">Kişi seç (isteğe bağlı)</option>' +
-      contacts.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join("");
-    node.value = old;
-  });
-}
-
-async function addContact(event) {
-  event?.preventDefault();
-
-  const name = val("contactName", "newContactName");
-  const type = val("contactType", "newContactType") || "customer";
-
-  if (!name) return notify("Kişi veya işletme adı gir.");
-
-  const { error } = await db.from("business_contacts").insert({
-    user_id: currentUser.id,
-    party_type: type,
-    name,
-    phone: val("contactPhone"),
-    email: val("contactEmail"),
-    address: val("contactAddress"),
-    tax_number: val("contactTaxNumber"),
-    notes: val("contactNotes")
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("business_contacts", v => contacts = v);
-  renderContacts();
-  notify("Kayıt eklendi.");
-}
-
-async function deleteContact(id) {
-  if (debts.some(d => d.contact_id === id)) {
-    return notify("Bu kişiye bağlı borç/alacak kaydı var. Önce ilgili kayıtları kontrol et.");
-  }
-
-  if (!confirm("Kişi silinsin mi?")) return;
-
-  const { error } = await db.from("business_contacts")
-    .delete().eq("id", id).eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await loadTable("business_contacts", v => contacts = v);
-  renderContacts();
-}
-
-function debtRemaining(debt) {
-  return Math.max(0, Number(debt.amount) - Number(debt.paid_amount || 0));
-}
-
-function renderDebts() {
-  const list = el("debtList", "debtsList");
-  const totalReceivable = debts
-    .filter(d => d.debt_type === "receivable")
-    .reduce((s, d) => s + debtRemaining(d), 0);
-
-  const totalPayable = debts
-    .filter(d => d.debt_type === "payable")
-    .reduce((s, d) => s + debtRemaining(d), 0);
-
-  setText(["totalReceivable", "receivableTotal"], money(totalReceivable));
-  setText(["totalPayable", "payableTotal"], money(totalPayable));
-
-  if (!list) return;
-
-  list.innerHTML = debts.map(d => {
-    const contact = contacts.find(c => c.id === d.contact_id);
-    const remaining = debtRemaining(d);
-    return `
-      <div class="record">
-        <div>
-          <strong>${escapeHTML(d.description)}</strong>
-          <small>${d.debt_type === "receivable" ? "Alacak" : "Borç"} · ${escapeHTML(contact?.name || "Kişi belirtilmedi")}</small>
-          <small>Toplam: ${money(d.amount)} · Ödenen: ${money(d.paid_amount)} · Kalan: ${money(remaining)}</small>
-          <small>Vade: ${escapeHTML(d.due_date || "Belirtilmedi")}</small>
-        </div>
-        <button type="button" onclick="payDebt('${d.id}')">Ödeme al/gir</button>
-        <button type="button" onclick="deleteDebt('${d.id}')">Sil</button>
-      </div>
-    `;
-  }).join("") || '<p class="empty">Henüz borç veya alacak kaydı yok.</p>';
-}
-
-async function addDebt(event) {
-  event?.preventDefault();
-
-  const type = val("debtType", "newDebtType");
-  const description = val("debtDescription", "newDebtDescription");
-  const amount = num("debtAmount", "newDebtAmount");
-  const contactId = val("debtContact", "debtContactId") || null;
-  const date = val("debtDate", "debtTransactionDate") || today();
-  const dueDate = val("debtDueDate") || null;
-
-  if (!["payable", "receivable"].includes(type)) return notify("Borç veya alacak türünü seç.");
-  if (!description || amount <= 0) return notify("Açıklama ve geçerli tutar gir.");
-
-  const { error } = await db.from("business_debts").insert({
-    user_id: currentUser.id,
-    contact_id: contactId,
-    debt_type: type,
-    description,
-    amount,
-    paid_amount: 0,
-    transaction_date: date,
-    due_date: dueDate,
-    status: "open"
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("business_debts", v => debts = v, "transaction_date");
-  renderDebts();
-  notify("Borç/alacak kaydedildi.");
-}
-
-async function payDebt(id) {
-  const debt = debts.find(d => d.id === id);
-  if (!debt) return;
-
-  const remaining = debtRemaining(debt);
-  if (remaining <= 0) return notify("Bu kayıt tamamen kapatılmış.");
-
-  const answer = prompt("Ödeme tutarını gir. Kalan: " + money(remaining));
-  if (answer === null) return;
-
-  const amount = Number(answer.replace(",", "."));
-  if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
-    return notify("Geçersiz tutar. Kalan borçtan fazla ödeme girilemez.");
-  }
-
-  const date = prompt("Ödeme tarihi (YYYY-AA-GG):", today());
-  if (date === null) return;
-
-  const { data: payment, error: paymentError } = await db.from("debt_payments")
-    .insert({
-      user_id: currentUser.id,
-      debt_id: id,
-      amount,
-      payment_date: date || today(),
-      note: ""
-    }).select().single();
-
-  if (paymentError) return notify(paymentError.message);
-
-  const newPaid = Number(debt.paid_amount || 0) + amount;
-  const newStatus = newPaid >= Number(debt.amount) ? "paid" : "partial";
-
-  const { error: updateError } = await db.from("business_debts")
-    .update({
-      paid_amount: newPaid,
-      status: newStatus
-    })
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (updateError) {
-    await db.from("debt_payments").delete()
-      .eq("id", payment.id).eq("user_id", currentUser.id);
-    return notify("Ödeme kaydedilemedi: " + updateError.message);
-  }
-
-  await loadTable("business_debts", v => debts = v, "transaction_date");
-  await loadTable("debt_payments", v => debtPayments = v, "payment_date");
-  renderDebts();
-  notify("Ödeme kaydedildi.");
-}
-
-async function deleteDebt(id) {
-  const payments = debtPayments.filter(p => p.debt_id === id);
-
-  if (payments.length) {
-    if (!confirm("Bu kayda ait ödeme geçmişi de silinecek. Devam edilsin mi?")) return;
-
-    const { error: payError } = await db.from("debt_payments")
-      .delete().eq("debt_id", id).eq("user_id", currentUser.id);
-
-    if (payError) return notify(payError.message);
-  } else if (!confirm("Bu borç/alacak kaydı silinsin mi?")) {
-    return;
-  }
-
-  const { error } = await db.from("business_debts")
-    .delete().eq("id", id).eq("user_id", currentUser.id);
-
-  if (error) return notify(error.message);
-
-  await loadTable("business_debts", v => debts = v, "transaction_date");
-  await loadTable("debt_payments", v => debtPayments = v, "payment_date");
-  renderDebts();
-}
-
-function renderProducts() {
-  const list = el("productList", "productsList");
-  if (!list) return;
-
-  list.innerHTML = products.map(p => `
-    <div class="record">
-      <div>
-        <strong>${escapeHTML(p.name)}</strong>
-        <small>${escapeHTML(p.category || "Genel")} · ${escapeHTML(p.barcode || "")}</small>
-        <small>Stok: ${Number(p.stock_quantity)} ${escapeHTML(p.unit || "adet")} · Kritik seviye: ${Number(p.critical_stock)}</small>
-        <small>Alış: ${money(p.purchase_price)} · Satış: ${money(p.sale_price)}</small>
-        ${Number(p.stock_quantity) <= Number(p.critical_stock) ? '<small class="negative">Düşük stok uyarısı</small>' : ""}
-      </div>
-      <button type="button" onclick="deleteProduct('${p.id}')">Pasifleştir</button>
-    </div>
-  `).join("") || '<p class="empty">Henüz ürün eklenmedi.</p>';
-
-  const node = el("movementProduct", "stockProduct", "productMovementId");
-  if (node) {
-    const old = node.value;
-    node.innerHTML = '<option value="">Ürün seç</option>' +
-      products.filter(p => p.is_active).map(p =>
-        `<option value="${p.id}">${escapeHTML(p.name)}</option>`
-      ).join("");
-    node.value = old;
-  }
-}
-
-async function addProduct(event) {
-  event?.preventDefault();
-
-  const name = val("productName", "newProductName");
-  if (!name) return notify("Ürün adı gir.");
-
-  const { error } = await db.from("products").insert({
-    user_id: currentUser.id,
-    name,
-    barcode: val("productBarcode"),
-    category: val("productCategory"),
-    purchase_price: num("productPurchasePrice", "purchasePrice"),
-    sale_price: num("productSalePrice", "salePrice"),
-    stock_quantity: num("productStock", "productStockQuantity"),
-    critical_stock: num("productCriticalStock", "criticalStock"),
-    unit: val("productUnit") || "adet",
-    description: val("productDescription"),
-    is_active: true
-  });
-
-  if (error) return notify(error.message);
-
-  event?.target?.reset();
-  await loadTable("products", v => products = v);
-  renderProducts();
-  notify("Ürün eklendi.");
-}
-
-async function deleteProduct(id) {
-  if (stockMovements.some(m => m.product_id === id)) {
-    const { error } = await db.from("products")
-      .update({ is_active: false })
-      .eq("id", id).eq("user_id", currentUser.id);
-
-    if (error) return notify(error.message);
-  } else {
-    const { error } = await db.from("products")
-      .delete().eq("id", id).eq("user_id", currentUser.id);
-
-    if (error) return notify(error.message);
-  }
-
-  await loadTable("products", v => products = v);
-  renderProducts();
-}
-
-async function addStockMovement(event) {
-  event?.preventDefault();
-
-  const productId = val("movementProduct", "stockProduct", "productMovementId");
-  const type = val("movementType", "stockMovementType");
-  const quantity = num("movementQuantity", "stockQuantity");
-  const date = val("movementDate", "stockMovementDate") || today();
-  const description = val("movementDescription", "stockMovementDescription");
-
-  const product = products.find(p => p.id === productId);
-  if (!product) return notify("Ürün seç.");
-  if (!["entry", "exit", "adjustment"].includes(type)) return notify("Hareket türü seç.");
-  if (quantity < 0 || (type !== "adjustment" && quantity <= 0)) {
-    return notify("Geçerli miktar gir.");
-  }
-
-  const current = Number(product.stock_quantity || 0);
-  let newStock = current;
-
-  if (type === "entry") newStock = current + quantity;
-  if (type === "exit") newStock = current - quantity;
-  if (type === "adjustment") newStock = quantity;
-
-  if (newStock < 0) return notify("Stokta yeterli ürün yok.");
-
-  const { error: updateError } = await db.from("products")
-    .update({ stock_quantity: newStock })
-    .eq("id", productId)
-    .eq("user_id", currentUser.id);
-
-  if (updateError) return notify(updateError.message);
-
-  const { error: movementError } = await db.from("stock_movements").insert({
-    user_id: currentUser.id,
-    product_id: productId,
-    movement_type: type,
-    quantity,
-    movement_date: date,
-    description
-  });
-
-  if (movementError) {
-    await db.from("products")
-      .update({ stock_quantity: current })
-      .eq("id", productId)
-      .eq("user_id", currentUser.id);
-    return notify("Stok hareketi kaydedilemedi: " + movementError.message);
-  }
-
-  event?.target?.reset();
-  await loadTable("products", v => products = v);
-  await loadTable("stock_movements", v => stockMovements = v, "movement_date");
-  renderProducts();
-  notify("Stok güncellendi.");
-}
-
-async function loadSettings() {
-  const { data, error } = await db.from("business_settings")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  if (!data) return;
-
-  const fields = {
-    businessName: data.business_name,
-    ownerName: data.owner_name,
-    businessPhone: data.phone,
-    businessEmail: data.email,
-    businessAddress: data.address,
-    businessTaxNumber: data.tax_number
-  };
-
-  Object.entries(fields).forEach(([id, value]) => {
-    if ($(id)) $(id).value = value || "";
-  });
-}
-
-async function saveSettings(event) {
-  event?.preventDefault();
-
-  const { error } = await db.from("business_settings").upsert({
-    user_id: currentUser.id,
-    business_name: val("businessName"),
-    owner_name: val("ownerName"),
-    phone: val("businessPhone"),
-    email: val("businessEmail"),
-    address: val("businessAddress"),
-    tax_number: val("businessTaxNumber"),
-    currency: "TRY",
-    updated_at: new Date().toISOString()
-  }, { onConflict: "user_id" });
-
-  if (error) return notify(error.message);
-  notify("İşletme bilgileri kaydedildi.");
-}
-
-function bindForm(ids, callback) {
-  const form = el(...ids);
-  if (form) form.addEventListener("submit", callback);
-}
-
-function bindClick(ids, callback) {
-  const node = el(...ids);
-  if (node) node.addEventListener("click", callback);
-}
-
-function setupNavigation() {
-  document.querySelectorAll("[data-tab]").forEach(button => {
-    button.addEventListener("click", () => {
-      const target = button.dataset.tab;
-
-      document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
-      button.classList.add("active");
-
-      document.querySelectorAll(".tab-content").forEach(section => {
-        section.style.display = section.id === target ? "block" : "none";
-      });
-    });
-  });
-}
-
-function setupApp() {
-  bindForm(["loginForm", "signInForm"], signIn);
-  bindForm(["signupForm", "registerForm"], signUp);
-  bindForm(["transactionForm", "financeForm"], addTransaction);
-  bindForm(["employeeForm"], addEmployee);
-  bindForm(["salaryForm", "salaryPaymentForm"], addSalary);
-  bindForm(["advanceForm", "salaryAdvanceForm"], addAdvance);
-  bindForm(["accountForm"], addAccount);
-  bindForm(["transferForm"], addTransfer);
-  bindForm(["contactForm"], addContact);
-  bindForm(["debtForm"], addDebt);
-  bindForm(["productForm"], addProduct);
-  bindForm(["stockMovementForm", "movementForm"], addStockMovement);
-  bindForm(["settingsForm"], saveSettings);
-
-  bindClick(["logoutButton", "logoutBtn", "signOutButton"], signOut);
-
-  const search = el("transactionSearch", "financeSearch");
-  if (search) search.addEventListener("input", renderFinance);
-
-  const filter = el("transactionFilter", "financeFilter");
-  if (filter) filter.addEventListener("change", renderFinance);
-
-  setupNavigation();
-}
-
-db.auth.onAuthStateChange(async (event, session) => {
-  if (session?.user) {
-    currentUser = session.user;
-    showApp();
-    if (event === "SIGNED_IN") await loadAll();
-  } else if (event === "SIGNED_OUT") {
-    currentUser = null;
-    showAuth();
-  }
+/* FORM BAĞLANTILARI */
+$("signInBtn").addEventListener("click",signIn);
+$("signUpBtn").addEventListener("click",signUp);
+$("signOutBtn").addEventListener("click",signOut);
+$("entryForm").addEventListener("submit",addTransaction);
+$("employeeForm").addEventListener("submit",addEmployee);
+$("salaryForm").addEventListener("submit",addSalary);
+$("advanceForm").addEventListener("submit",addAdvance);
+$("accountForm").addEventListener("submit",addAccount);
+$("transferForm").addEventListener("submit",addTransfer);
+$("contactForm").addEventListener("submit",addContact);
+$("debtForm").addEventListener("submit",addDebt);
+$("productForm").addEventListener("submit",addProduct);
+$("stockForm").addEventListener("submit",addStockMovement);
+$("settingsForm").addEventListener("submit",saveSettings);
+
+$("financeSearch").addEventListener("input",renderFinance);
+document.querySelectorAll("[data-filter]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  financeFilter=btn.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");renderFinance();
+ });
 });
 
-setupApp();
-checkSession();
+setupNavigation();
+$("date").value=today();
+$("salaryDate").value=today();
+$("advanceDate").value=today();
+$("transferDate").value=today();
+$("debtDate").value=today();
+$("stockMovementDate").value=today();
+
+/* GLOBAL BUTON İŞLEMLERİ */
+window.deleteTransaction=deleteTransaction;
+window.toggleEmployee=toggleEmployee;
+window.deleteEmployee=deleteEmployee;
+window.deleteSalary=deleteSalary;
+window.deleteAdvance=deleteAdvance;
+window.deleteAccount=deleteAccount;
+window.deleteContact=deleteContact;
+window.payDebt=payDebt;
+window.deleteDebt=deleteDebt;
+window.deleteProduct=deleteProduct;
+
+/* OTURUM KONTROLÜ */
+async function start(){
+ const {data,error}=await db.auth.getSession();
+ if(error){msg(error.message);showAuth();return}
+ if(data.session){
+  currentUser=data.session.user;showApp();await loadAll();
+ }else showAuth();
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){currentUser=null;showAuth()}
+});
+start();
 </script>
 </body>
 </html>
-
-
