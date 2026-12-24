@@ -4,102 +4,421 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>İşletme Cepte</title>
+<meta name="theme-color" content="#0b1220">
+<title>İşletme Cepte | Finans Yönetimi</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1421;color:#f1f5f9;font-family:Arial,sans-serif}
-header{padding:24px 20px;background:#111d30;border-bottom:1px solid #27364c}
-.brand{font-size:23px;font-weight:800}
-.brand span{color:#38d39f}
-header p{color:#91a2b9;font-size:13px;margin-bottom:0}
-main{max-width:850px;margin:auto;padding:20px}
-h2{font-size:19px;margin:24px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#172438;border:1px solid #263951;border-radius:15px;padding:17px}
-.card small{color:#9aabc0;font-size:12px}
-.amount{font-size:23px;font-weight:800;margin-top:10px;word-break:break-word}
-.green{color:#38d39f}.red{color:#ff7777}.blue{color:#72aaff}
-.panel{background:#172438;border:1px solid #263951;border-radius:15px;padding:17px;margin-top:16px}
-label{display:block;color:#a9b8ca;font-size:13px;margin:13px 0 7px}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #394b63;background:#101a2a;color:white;font-size:16px}
-button{border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
-.add{width:100%;background:#25bd8c;color:#061a14;margin-top:17px}
-.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
-.tab{background:#24344a;color:#dce6f3;flex:1;min-width:90px}
-.tab.active{background:#25bd8c;color:#061a14}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #304056}
+:root{
+ --bg:#0b1220;
+ --surface:#121e30;
+ --surface2:#192941;
+ --border:#293d56;
+ --text:#f1f5f9;
+ --muted:#91a3ba;
+ --green:#38d9a6;
+ --red:#ff777f;
+ --blue:#79aaff;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+header{
+ padding:25px 20px;
+ background:linear-gradient(125deg,#142943,#101a2c 65%,#102b32);
+ border-bottom:1px solid var(--border);
+}
+.header-inner{
+ max-width:1000px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ gap:14px;
+}
+.logo{
+ width:48px;
+ height:48px;
+ flex-shrink:0;
+ border-radius:15px;
+ background:linear-gradient(135deg,#42e2b1,#159d81);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#06271e;
+ font-weight:900;
+ font-size:18px;
+ box-shadow:0 6px 22px #20c99b35;
+}
+.brand{
+ font-size:24px;
+ font-weight:850;
+ letter-spacing:-1px;
+}
+.brand span{color:var(--green)}
+header p{
+ color:var(--muted);
+ font-size:13px;
+ margin:5px 0 0;
+}
+main{
+ max-width:1000px;
+ margin:auto;
+ padding:22px 18px 40px;
+}
+h2{
+ font-size:19px;
+ letter-spacing:-.3px;
+ margin:25px 0 15px;
+}
+.section-subtitle{
+ color:var(--muted);
+ font-size:13px;
+ margin-top:-9px;
+ margin-bottom:17px;
+}
+.panel{
+ background:linear-gradient(145deg,#17263b,#111d2e);
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:20px;
+ margin-top:17px;
+ box-shadow:0 10px 30px #00000018;
+}
+.auth-wrap{
+ max-width:480px;
+ margin:40px auto;
+}
+.auth-panel{
+ padding:27px;
+}
+.auth-logo{
+ width:58px;
+ height:58px;
+ border-radius:18px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(135deg,#42e2b1,#159d81);
+ color:#06271e;
+ font-size:22px;
+ font-weight:900;
+ margin-bottom:19px;
+}
+.auth-title{
+ font-size:24px;
+ font-weight:800;
+ letter-spacing:-.7px;
+ margin:0 0 7px;
+}
+.auth-description{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+ margin:0 0 20px;
+}
+label{
+ display:block;
+ color:#b4c3d5;
+ font-size:13px;
+ font-weight:600;
+ margin:15px 0 8px;
+}
+input,select{
+ width:100%;
+ min-height:48px;
+ padding:13px 14px;
+ border-radius:11px;
+ border:1px solid #354a65;
+ background:#0c1728;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+input:focus,select:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #38d9a61a;
+}
+input::placeholder{color:#657991}
+button{
+ border:0;
+ border-radius:11px;
+ padding:13px 16px;
+ font-size:14px;
+ font-weight:750;
+ cursor:pointer;
+ transition:transform .15s,opacity .15s;
+}
+button:active{transform:scale(.98)}
+.add{
+ width:100%;
+ min-height:49px;
+ margin-top:18px;
+ background:linear-gradient(135deg,#42e2b1,#1ba981);
+ color:#06271e;
+}
+.auth-secondary{
+ width:100%;
+ margin-top:10px;
+ background:#263950;
+ color:#e5edf7;
+ min-height:47px;
+}
+#authMessage{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+ margin:16px 0 0;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.card{
+ min-width:0;
+ background:linear-gradient(145deg,#1a2c43,#142238);
+ border:1px solid #2b405b;
+ border-radius:17px;
+ padding:19px;
+ position:relative;
+ overflow:hidden;
+}
+.card:after{
+ content:"";
+ position:absolute;
+ width:70px;
+ height:70px;
+ border-radius:50%;
+ background:#ffffff08;
+ right:-25px;
+ top:-25px;
+}
+.card small{
+ color:var(--muted);
+ font-size:12px;
+ font-weight:600;
+}
+.amount{
+ font-size:22px;
+ font-weight:850;
+ margin-top:12px;
+ letter-spacing:-.6px;
+ overflow-wrap:anywhere;
+}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.card-icon{
+ font-size:18px;
+ margin-bottom:13px;
+}
+#accountBar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ padding:14px 17px;
+}
+.account-info{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-width:0;
+}
+.account-icon{
+ width:36px;
+ height:36px;
+ flex-shrink:0;
+ border-radius:12px;
+ background:#263d56;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+#accountEmail{
+ color:#c3d0df;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.logout{
+ background:#482630;
+ color:#ffb0b5;
+ padding:11px 15px;
+}
+form{margin:0}
+.tabs{
+ display:flex;
+ gap:8px;
+ margin:17px 0;
+}
+.tab{
+ flex:1;
+ min-width:0;
+ background:#22334a;
+ color:#dce6f3;
+ min-height:43px;
+}
+.tab.active{
+ background:var(--green);
+ color:#06271e;
+}
+.item{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:16px 2px;
+ border-bottom:1px solid #2b3c52;
+}
 .item:last-child{border:0}
-.item small{display:block;color:#9aabc0;margin-top:5px}
-.delete{background:#47232c;color:#ffaaaa;padding:9px 11px}
-.empty{text-align:center;color:#9aabc0;padding:24px 5px}
-footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
-#authPanel{max-width:850px;margin:20px auto;padding:20px}
-#authMessage{color:#9aabc0;font-size:14px;overflow-wrap:anywhere}
-#accountBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-#accountEmail{color:#9aabc0;font-size:13px;overflow-wrap:anywhere}
-.logout{background:#47232c;color:#ffaaaa}
+.item strong{font-size:14px}
+.item small{
+ display:block;
+ color:var(--muted);
+ margin-top:6px;
+ font-size:12px;
+}
+.item-right{
+ text-align:right;
+ flex-shrink:0;
+}
+.delete{
+ background:#482630;
+ color:#ffb0b5;
+ padding:8px 12px;
+ font-size:12px;
+ margin-top:7px;
+}
+.empty{
+ text-align:center;
+ color:var(--muted);
+ padding:27px 5px;
+ font-size:13px;
+}
+footer{
+ text-align:center;
+ color:#71839a;
+ padding:28px 12px;
+ font-size:12px;
+ border-top:1px solid #1b2a3d;
+}
 [hidden]{display:none!important}
-@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .amount{font-size:23px}
+}
+@media(max-width:420px){
+ header{padding:20px 15px}
+ main{padding:15px 12px 30px}
+ .brand{font-size:22px}
+ .panel{padding:16px}
+ .auth-panel{padding:22px}
+ .card{padding:14px}
+ .amount{font-size:19px}
+ .item{gap:7px}
+ .item strong{font-size:13px}
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
+
 <header>
- <div class="brand">İşletme <span>Cepte</span></div>
- <p>İşletmenizin finansal kontrolü cebinizde.</p>
+ <div class="header-inner">
+  <div class="logo">İC</div>
+  <div>
+   <div class="brand">İşletme <span>Cepte</span></div>
+   <p>İşletmenizin finansal kontrolü cebinizde.</p>
+  </div>
+ </div>
 </header>
 
-<section class="panel" id="authPanel">
- <h2 style="margin-top:0">İşletme Hesabı</h2>
- <label>E-posta</label>
- <input id="authEmail" type="email" placeholder="E-posta adresin">
- <label>Şifre</label>
- <input id="authPassword" type="password" placeholder="Şifren">
- <button id="signUpBtn" class="add">Hesap Oluştur</button>
- <button id="signInBtn" class="tab">Giriş Yap</button>
- <p id="authMessage"></p>
+<section class="auth-wrap" id="authPanel">
+ <div class="panel auth-panel">
+  <div class="auth-logo">İC</div>
+  <h1 class="auth-title">İşletmenize hoş geldiniz</h1>
+  <p class="auth-description">
+   Gelirlerinizi, giderlerinizi ve işletmenizin finansal durumunu
+   tek bir yerden kolayca yönetin.
+  </p>
+
+  <label for="authEmail">E-posta adresi</label>
+  <input id="authEmail" type="email" placeholder="ornek@email.com" autocomplete="email">
+
+  <label for="authPassword">Şifre</label>
+  <input id="authPassword" type="password" placeholder="Şifrenizi girin" autocomplete="current-password">
+
+  <button id="signInBtn" class="add">Giriş Yap</button>
+  <button id="signUpBtn" class="auth-secondary">Yeni Hesap Oluştur</button>
+
+  <p id="authMessage"></p>
+ </div>
 </section>
 
 <main id="appMain" hidden>
 
  <div class="panel" id="accountBar">
-  <span id="accountEmail"></span>
+  <div class="account-info">
+   <div class="account-icon">👤</div>
+   <span id="accountEmail"></span>
+  </div>
   <button id="signOutBtn" class="logout">Çıkış Yap</button>
  </div>
 
  <h2>Finansal Özet</h2>
+ <p class="section-subtitle">İşletmenizin güncel finansal durumu.</p>
 
  <section class="grid">
-  <div class="card"><small>Toplam Gelir</small><div class="amount green" id="income">0,00 ₺</div></div>
-  <div class="card"><small>Toplam Gider</small><div class="amount red" id="expense">0,00 ₺</div></div>
-  <div class="card"><small>Net Kâr</small><div class="amount blue" id="profit">0,00 ₺</div></div>
-  <div class="card"><small>İşlem Sayısı</small><div class="amount" id="count">0</div></div>
+  <div class="card">
+   <div class="card-icon">↗️</div>
+   <small>Toplam Gelir</small>
+   <div class="amount green" id="income">0,00 ₺</div>
+  </div>
+  <div class="card">
+   <div class="card-icon">↘️</div>
+   <small>Toplam Gider</small>
+   <div class="amount red" id="expense">0,00 ₺</div>
+  </div>
+  <div class="card">
+   <div class="card-icon">◆</div>
+   <small>Net Kâr</small>
+   <div class="amount blue" id="profit">0,00 ₺</div>
+  </div>
+  <div class="card">
+   <div class="card-icon">▤</div>
+   <small>İşlem Sayısı</small>
+   <div class="amount" id="count">0</div>
+  </div>
  </section>
 
  <div class="panel">
   <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
+  <p class="section-subtitle">Gelir veya gider kaydınızı oluşturun.</p>
 
   <form id="entryForm">
-   <label>İşlem türü</label>
+   <label for="type">İşlem türü</label>
    <select id="type">
     <option value="income">Gelir</option>
     <option value="expense">Gider</option>
    </select>
 
-   <label>Açıklama</label>
+   <label for="description">Açıklama</label>
    <input id="description" placeholder="Örn. Ürün satışı" maxlength="80" required>
 
-   <label>Tutar (₺)</label>
+   <label for="amount">Tutar (₺)</label>
    <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 1500" required>
 
-   <label>Tarih</label>
+   <label for="date">Tarih</label>
    <input id="date" type="date" required>
 
-   <label>Kategori</label>
+   <label for="category">Kategori</label>
    <select id="category">
     <option>Satış</option>
     <option>Hizmet</option>
@@ -116,6 +435,7 @@ footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
  </div>
 
  <h2>İşlem Geçmişi</h2>
+ <p class="section-subtitle">Kaydettiğiniz gelir ve gider hareketleri.</p>
 
  <div class="tabs">
   <button class="tab active" data-filter="all">Tümü</button>
@@ -128,7 +448,9 @@ footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
  </div>
 </main>
 
-<footer>İşletme Cepte · Finansal yönetim paneli</footer>
+<footer>
+ <strong>İşletme Cepte</strong> · Finansal yönetim paneli
+</footer>
 
 <script>
 const SUPABASE_URL = "https://ownwvicgdqfuzztneypm.supabase.co";
@@ -205,7 +527,7 @@ function render(){
     <strong>${escapeHTML(r.description)}</strong>
     <small>${escapeHTML(r.date)} · ${escapeHTML(r.category)}</small>
    </div>
-   <div style="text-align:right">
+   <div class="item-right">
     <strong class="${r.type==="income"?"green":"red"}">
      ${r.type==="income"?"+":"-"}${money(r.amount)}
     </strong>
@@ -246,7 +568,6 @@ async function migrateLocalRecords(user){
 
  const backupKey = LOCAL_KEY+"_backup_"+user.id;
 
- // Önce eski kayıtların yedeğini al.
  try{
   if(!localStorage.getItem(backupKey)){
    localStorage.setItem(backupKey,JSON.stringify(oldRecords));
@@ -291,7 +612,6 @@ async function migrateLocalRecords(user){
   throw new Error("Eski kayıtlar aktarılamadı: "+error.message);
  }
 
- // Buluta aktarım başarılı olduktan sonra aktif yerel kayıtları kaldır.
  localStorage.removeItem(LOCAL_KEY);
 }
 
