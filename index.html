@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>İşletme Cepte</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0d1421;color:#f1f5f9;font-family:Arial,sans-serif}
@@ -30,31 +31,48 @@ button{border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;c
 .tab.active{background:#25bd8c;color:#061a14}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #304056}
 .item:last-child{border:0}
-.item small{display:block;color:#9aabc0;marginj-top:5px}
+.item small{display:block;color:#9aabc0;margin-top:5px}
 .delete{background:#47232c;color:#ffaaaa;padding:9px 11px}
 .empty{text-align:center;color:#9aabc0;padding:24px 5px}
 footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
+#authPanel{max-width:850px;margin:20px auto;padding:20px}
+#authMessage{color:#9aabc0;font-size:14px;overflow-wrap:anywhere}
+#accountBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#accountEmail{color:#9aabc0;font-size:13px;overflow-wrap:anywhere}
+.logout{background:#47232c;color:#ffaaaa}
+[hidden]{display:none!important}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 <header>
  <div class="brand">İşletme <span>Cepte</span></div>
  <p>İşletmenizin finansal kontrolü cebinizde.</p>
 </header>
+
 <section class="panel" id="authPanel">
-  <h2>İşletme Hesabı</h2>
-  <label>E-posta</label>
-  <input id="authEmail" type="email" placeholder="E-posta adresin">
-  <label>Şifre</label>
-  <input id="authPassword" type="password" placeholder="Şifren">
-  <button id="signUpBtn" class="add">Hesap Oluştur</button>
-  <button id="signInBtn" class="tab">Giriş Yap</button>
-  <p id="authMessage"></p>
+ <h2 style="margin-top:0">İşletme Hesabı</h2>
+ <label>E-posta</label>
+ <input id="authEmail" type="email" placeholder="E-posta adresin">
+ <label>Şifre</label>
+ <input id="authPassword" type="password" placeholder="Şifren">
+ <button id="signUpBtn" class="add">Hesap Oluştur</button>
+ <button id="signInBtn" class="tab">Giriş Yap</button>
+ <p id="authMessage"></p>
 </section>
-<main>
+
+<main id="appMain" hidden>
+
+ <div class="panel" id="accountBar">
+  <span id="accountEmail"></span>
+  <button id="signOutBtn" class="logout">Çıkış Yap</button>
+ </div>
+
  <h2>Finansal Özet</h2>
+
  <section class="grid">
   <div class="card"><small>Toplam Gelir</small><div class="amount green" id="income">0,00 ₺</div></div>
   <div class="card"><small>Toplam Gider</small><div class="amount red" id="expense">0,00 ₺</div></div>
@@ -64,18 +82,23 @@ footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
 
  <div class="panel">
   <h2 style="margin-top:0">Yeni İşlem Ekle</h2>
+
   <form id="entryForm">
    <label>İşlem türü</label>
    <select id="type">
     <option value="income">Gelir</option>
     <option value="expense">Gider</option>
    </select>
+
    <label>Açıklama</label>
    <input id="description" placeholder="Örn. Ürün satışı" maxlength="80" required>
+
    <label>Tutar (₺)</label>
    <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 1500" required>
+
    <label>Tarih</label>
    <input id="date" type="date" required>
+
    <label>Kategori</label>
    <select id="category">
     <option>Satış</option>
@@ -87,44 +110,60 @@ footer{text-align:center;color:#73849a;padding:30px 10px;font-size:12px}
     <option>Ulaşım</option>
     <option>Diğer</option>
    </select>
+
    <button class="add" type="submit">+ İşlemi Kaydet</button>
   </form>
  </div>
 
  <h2>İşlem Geçmişi</h2>
+
  <div class="tabs">
   <button class="tab active" data-filter="all">Tümü</button>
   <button class="tab" data-filter="income">Gelirler</button>
   <button class="tab" data-filter="expense">Giderler</button>
  </div>
+
  <div class="panel" id="records">
   <div class="empty">Henüz işlem kaydı yok.</div>
  </div>
 </main>
+
 <footer>İşletme Cepte · Finansal yönetim paneli</footer>
 
 <script>
+const SUPABASE_URL = "https://ownwvicgdqfuzztneypm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
 const money = n => new Intl.NumberFormat("tr-TR",{
- style:"currency",currency:"TRY"
+ style:"currency",
+ currency:"TRY"
 }).format(n);
 
 const today = new Date().toLocaleDateString("en-CA");
 document.getElementById("date").value = today;
 
+const LOCAL_KEY = "isletmeCepteRecords";
+
 let records = [];
-try {
- records = JSON.parse(localStorage.getItem("isletmeCepteRecords") || "[]");
- if(!Array.isArray(records)) records=[];
-} catch(e) { records=[]; }
+let filter = "all";
+let currentUser = null;
+let busy = false;
 
-let filter="all";
+const authPanel = document.getElementById("authPanel");
+const appMain = document.getElementById("appMain");
+const authMessage = document.getElementById("authMessage");
 
-function save(){
- try {
-  localStorage.setItem("isletmeCepteRecords",JSON.stringify(records));
- } catch(e) {
-  alert("Kayıt saklanamadı. Tarayıcı depolama alanını kontrol et.");
- }
+function makeLocalId(){
+ return Date.now().toString()+"-"+Math.random().toString(36).slice(2);
+}
+
+function showMessage(message){
+ authMessage.textContent = message;
 }
 
 function escapeHTML(value){
@@ -135,27 +174,32 @@ function escapeHTML(value){
 }
 
 function render(){
- const income=records.filter(r=>r.type==="income")
-  .reduce((s,r)=>s+r.amount,0);
- const expense=records.filter(r=>r.type==="expense")
-  .reduce((s,r)=>s+r.amount,0);
+ const income = records
+  .filter(r=>r.type==="income")
+  .reduce((s,r)=>s+Number(r.amount),0);
 
- document.getElementById("income").textContent=money(income);
- document.getElementById("expense").textContent=money(expense);
- document.getElementById("profit").textContent=money(income-expense);
- document.getElementById("profit").className=
+ const expense = records
+  .filter(r=>r.type==="expense")
+  .reduce((s,r)=>s+Number(r.amount),0);
+
+ document.getElementById("income").textContent = money(income);
+ document.getElementById("expense").textContent = money(expense);
+ document.getElementById("profit").textContent = money(income-expense);
+
+ document.getElementById("profit").className =
   "amount "+(income-expense>=0?"green":"red");
- document.getElementById("count").textContent=records.length;
 
- const list=document.getElementById("records");
- const shown=records.filter(r=>filter==="all"||r.type===filter);
+ document.getElementById("count").textContent = records.length;
+
+ const list = document.getElementById("records");
+ const shown = records.filter(r=>filter==="all"||r.type===filter);
 
  if(!shown.length){
   list.innerHTML='<div class="empty">Bu bölümde henüz kayıt bulunmuyor.</div>';
   return;
  }
 
- list.innerHTML=shown.slice().reverse().map(r=>`
+ list.innerHTML = shown.slice().reverse().map(r=>`
   <div class="item">
    <div>
     <strong>${escapeHTML(r.description)}</strong>
@@ -165,87 +209,322 @@ function render(){
     <strong class="${r.type==="income"?"green":"red"}">
      ${r.type==="income"?"+":"-"}${money(r.amount)}
     </strong>
-    <br><button class="delete" data-delete="${escapeHTML(r.id)}">Sil</button>
+    <br>
+    <button class="delete" data-delete="${escapeHTML(r.id)}">Sil</button>
    </div>
   </div>
  `).join("");
 }
 
-document.getElementById("entryForm").addEventListener("submit",e=>{
- e.preventDefault();
- const description=document.getElementById("description").value.trim();
- const amount=Number(document.getElementById("amount").value);
- const date=document.getElementById("date").value;
+function setLoggedIn(user){
+ currentUser = user;
+ authPanel.hidden = true;
+ appMain.hidden = false;
+ document.getElementById("accountEmail").textContent = user.email || "Hesabım";
+}
 
- if(!description||!Number.isFinite(amount)||amount<=0||!date){
-  alert("Lütfen geçerli bilgileri gir.");
+function setLoggedOut(){
+ currentUser = null;
+ records = [];
+ render();
+ appMain.hidden = true;
+ authPanel.hidden = false;
+}
+
+async function migrateLocalRecords(user){
+ let oldRecords = [];
+
+ try{
+  oldRecords = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+ }catch(e){
+  throw new Error("Telefondaki eski kayıtlar okunamadı. Eski kayıtları silmeyin.");
+ }
+
+ if(!Array.isArray(oldRecords) || oldRecords.length===0){
   return;
  }
 
- records.push({
-  id:Date.now().toString()+"-"+Math.random().toString(36).slice(2),
-  type:document.getElementById("type").value,
-  description,
-  amount,
-  date,
-  category:document.getElementById("category").value
+ const backupKey = LOCAL_KEY+"_backup_"+user.id;
+
+ // Önce eski kayıtların yedeğini al.
+ try{
+  if(!localStorage.getItem(backupKey)){
+   localStorage.setItem(backupKey,JSON.stringify(oldRecords));
+  }
+ }catch(e){
+  throw new Error("Eski kayıtların yedeği alınamadı. Aktarım durduruldu.");
+ }
+
+ const payload = oldRecords.map(r=>{
+  const amount = Number(r.amount);
+
+  if(
+   !r.id ||
+   !["income","expense"].includes(r.type) ||
+   !r.description ||
+   !Number.isFinite(amount) ||
+   amount<=0 ||
+   !r.date ||
+   !r.category
+  ){
+   throw new Error("Eski kayıtlardan biri geçersiz. Aktarım durduruldu.");
+  }
+
+  return {
+   local_id:String(r.id),
+   user_id:user.id,
+   type:r.type,
+   description:String(r.description),
+   amount:amount,
+   transaction_date:r.date,
+   category:String(r.category)
+  };
  });
 
- save();
- e.target.reset();
- document.getElementById("date").value=today;
+ const {error} = await supabaseClient
+  .from("transactions")
+  .upsert(payload,{
+   onConflict:"user_id,local_id"
+  });
+
+ if(error){
+  throw new Error("Eski kayıtlar aktarılamadı: "+error.message);
+ }
+
+ // Buluta aktarım başarılı olduktan sonra aktif yerel kayıtları kaldır.
+ localStorage.removeItem(LOCAL_KEY);
+}
+
+async function loadRecords(){
+ if(!currentUser) return;
+
+ const {data,error} = await supabaseClient
+  .from("transactions")
+  .select("*")
+  .order("transaction_date",{ascending:false})
+  .order("created_at",{ascending:false});
+
+ if(error){
+  throw new Error("Kayıtlar yüklenemedi: "+error.message);
+ }
+
+ records = (data || []).map(r=>({
+  id:r.id,
+  type:r.type,
+  description:r.description,
+  amount:Number(r.amount),
+  date:r.transaction_date,
+  category:r.category
+ }));
+
  render();
+}
+
+async function activateUser(user){
+ if(!user) return;
+
+ setLoggedIn(user);
+ showMessage("Hesap bilgileri yükleniyor...");
+
+ try{
+  await migrateLocalRecords(user);
+  await loadRecords();
+  showMessage("");
+ }catch(error){
+  showMessage(error.message);
+  alert(error.message);
+ }
+}
+
+document.getElementById("signUpBtn").addEventListener("click",async()=>{
+ if(busy) return;
+
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+
+ if(!email || !password){
+  showMessage("E-posta ve şifre gir.");
+  return;
+ }
+
+ busy = true;
+ showMessage("Hesap oluşturuluyor...");
+
+ try{
+  const {data,error} = await supabaseClient.auth.signUp({
+   email,
+   password
+  });
+
+  if(error) throw error;
+
+  if(data.session && data.user){
+   await activateUser(data.user);
+  }else{
+   showMessage("Kayıt oluşturuldu. E-postanı doğrula, ardından giriş yap.");
+  }
+ }catch(error){
+  showMessage("Hata: "+error.message);
+ }finally{
+  busy = false;
+ }
+});
+
+document.getElementById("signInBtn").addEventListener("click",async()=>{
+ if(busy) return;
+
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+
+ if(!email || !password){
+  showMessage("E-posta ve şifre gir.");
+  return;
+ }
+
+ busy = true;
+ showMessage("Giriş yapılıyor...");
+
+ try{
+  const {data,error} = await supabaseClient.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error) throw error;
+
+  await activateUser(data.user);
+ }catch(error){
+  showMessage("Hata: "+error.message);
+ }finally{
+  busy = false;
+ }
+});
+
+document.getElementById("signOutBtn").addEventListener("click",async()=>{
+ const {error} = await supabaseClient.auth.signOut();
+
+ if(error){
+  alert("Çıkış yapılamadı: "+error.message);
+  return;
+ }
+
+ setLoggedOut();
+ showMessage("Oturum kapatıldı.");
+});
+
+document.getElementById("entryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!currentUser || busy) return;
+
+ const description = document.getElementById("description").value.trim();
+ const amount = Number(document.getElementById("amount").value);
+ const date = document.getElementById("date").value;
+ const type = document.getElementById("type").value;
+ const category = document.getElementById("category").value;
+
+ if(!description || !Number.isFinite(amount) || amount<=0 || !date){
+  alert("Lütfen geçerli bilgiler gir.");
+  return;
+ }
+
+ busy = true;
+
+ try{
+  const {data,error} = await supabaseClient
+   .from("transactions")
+   .insert({
+    user_id:currentUser.id,
+    local_id:makeLocalId(),
+    type,
+    description,
+    amount,
+    transaction_date:date,
+    category
+   })
+   .select()
+   .single();
+
+  if(error) throw error;
+
+  records.unshift({
+   id:data.id,
+   type:data.type,
+   description:data.description,
+   amount:Number(data.amount),
+   date:data.transaction_date,
+   category:data.category
+  });
+
+  e.target.reset();
+  document.getElementById("date").value = today;
+  render();
+
+ }catch(error){
+  alert("İşlem kaydedilemedi: "+error.message);
+ }finally{
+  busy = false;
+ }
 });
 
 document.querySelector(".tabs").addEventListener("click",e=>{
- const btn=e.target.closest("[data-filter]");
- if(!btn)return;
- filter=btn.dataset.filter;
- document.querySelectorAll(".tab").forEach(b=>
+ const btn = e.target.closest("[data-filter]");
+ if(!btn) return;
+
+ filter = btn.dataset.filter;
+
+ document.querySelectorAll(".tabs .tab").forEach(b=>
   b.classList.toggle("active",b===btn)
  );
+
  render();
 });
 
-document.getElementById("records").addEventListener("click",e=>{
- const btn=e.target.closest("[data-delete]");
- if(!btn)return;
- if(!confirm("Bu işlemi silmek istiyor musun?"))return;
- records=records.filter(r=>r.id!==btn.dataset.delete);
- save();
- render();
+document.getElementById("records").addEventListener("click",async e=>{
+ const btn = e.target.closest("[data-delete]");
+
+ if(!btn || !currentUser || busy) return;
+ if(!confirm("Bu işlemi silmek istiyor musun?")) return;
+
+ busy = true;
+
+ try{
+  const {error} = await supabaseClient
+   .from("transactions")
+   .delete()
+   .eq("id",btn.dataset.delete);
+
+  if(error) throw error;
+
+  records = records.filter(r=>r.id!==btn.dataset.delete);
+  render();
+
+ }catch(error){
+  alert("Silme işlemi başarısız: "+error.message);
+ }finally{
+  busy = false;
+ }
 });
+
+async function startApp(){
+ try{
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error) throw error;
+
+  if(data.session){
+   await activateUser(data.session.user);
+  }else{
+   setLoggedOut();
+  }
+ }catch(error){
+  setLoggedOut();
+  showMessage("Oturum kontrol edilemedi: "+error.message);
+ }
+}
 
 render();
-const supabaseClient = window.supabase.createClient(
-  "https://ownwvicgdqfuzztneypm.supabase.co",
-  "sb_publishable_rhkQMjFzgpW4D5DiwIwmnQ_lBSiSgv-"
-);
-document.getElementById("signUpBtn").addEventListener("click", async () => {
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-
-  const { error } = await supabaseClient.auth.signUp({
-    email,
-    password
-  });
-
-  document.getElementById("authMessage").textContent =
-    error ? error.message : "Kayıt başarılı. E-postanı kontrol et.";
-});
-
-document.getElementById("signInBtn").addEventListener("click", async () => {
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  document.getElementById("authMessage").textContent =
-    error ? error.message : "Giriş başarılı.";
-});
+startApp();
 </script>
 </body>
 </html>
