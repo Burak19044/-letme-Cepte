@@ -385,18 +385,32 @@ async function signIn(){
  showApp();
  await loadAll();
 }
+
+/* GÜNCELLENDİ: E-POSTA ONAY YÖNLENDİRMESİ */
 async function signUp(){
  const email=val("authEmail"),password=val("authPassword");
  if(!email||!password)return msg("E-posta ve şifre gir.");
  if(password.length<6)return msg("Şifre en az 6 karakter olmalı.");
- const {data,error}=await db.auth.signUp({email,password});
+
+ const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{
+   emailRedirectTo:"https://burak19044.github.io/-letme-Cepte/"
+  }
+ });
+
  if(error)return msg(error.message);
+
  if(data.session){
-  currentUser=data.user;showApp();await loadAll();
+  currentUser=data.user;
+  showApp();
+  await loadAll();
  }else{
-  $("authMessage").textContent="Hesap oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.";
+  $("authMessage").textContent="Hesap oluşturuldu. E-postana gelen onay bağlantısına tıkla. Onaydan sonra İşletme Cepte açılacak.";
  }
 }
+
 async function signOut(){
  const {error}=await db.auth.signOut();
  if(error)return msg(error.message);
