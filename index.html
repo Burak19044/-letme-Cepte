@@ -60,6 +60,18 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 .topline h2{margin:0}
 .filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .filter-row button.active{background:var(--green)}
+
+.subscription-wrap{max-width:650px;margin:35px auto;padding:16px}
+.subscription-wrap .panel{text-align:center;padding:25px}
+.subscription-title{font-size:25px;margin-bottom:10px}
+.subscription-days{font-size:42px;font-weight:bold;color:#39d99a;margin:20px 0}
+.subscription-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.subscription-price{background:#17263a;border:1px solid var(--border);border-radius:12px;padding:20px}
+.subscription-price strong{display:block;font-size:23px;margin:10px 0}
+.subscription-note{font-size:13px;color:var(--muted);line-height:1.6;margin-top:20px}
+.trial-banner{background:#142c2b;border:1px solid #23664f;border-radius:10px;padding:13px 16px;margin:10px 0 15px;color:#b9f5d9}
+.trial-banner strong{color:#39d99a}
+
 @media(max-width:600px){
  main{padding:13px}
  header{padding:14px}
@@ -68,6 +80,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
  .record-actions{width:100%}
  .record-actions button{flex:1}
  .amount{font-size:20px}
+}
+@media(max-width:500px){
+ .subscription-prices{grid-template-columns:1fr}
 }
 [hidden]{display:none!important}
 </style>
@@ -101,7 +116,39 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
  </div>
 </section>
 
+<!-- ABONELİK EKRANI -->
+<section class="subscription-wrap" id="subscriptionPanel" hidden>
+ <div class="panel">
+  <div class="auth-logo" style="margin:0 auto 18px">İC</div>
+  <h1 class="subscription-title">İşletme Cepte Aboneliği</h1>
+  <p id="subscriptionMessage" class="auth-description"></p>
+
+  <div class="subscription-prices">
+   <div class="subscription-price">
+    <span>Aylık Paket</span>
+    <strong>399 TL</strong>
+    <small>Ayda bir ödeme</small>
+   </div>
+   <div class="subscription-price">
+    <span>Yıllık Paket</span>
+    <strong>3.990 TL</strong>
+    <small>Yıllık ödeme</small>
+   </div>
+  </div>
+
+  <p class="subscription-note">
+   Abonelik satın alma ve ödeme altyapısı henüz etkinleştirilmedi.
+   Ödeme sistemi bağlandığında buradan aboneliğinizi başlatabileceksiniz.
+  </p>
+ </div>
+</section>
+
 <main id="appMain" hidden>
+
+<div id="trialBanner" class="trial-banner" hidden>
+ <strong>Ücretsiz deneme:</strong>
+ <span id="trialBannerDays"></span> gün kaldı.
+</div>
 
 <nav class="tabs">
  <button class="tab active" data-page="finance">Finans</button>
@@ -345,6 +392,7 @@ let products=[],stockMovements=[];
 let currency="TRY";
 let financeFilter="all";
 let loading=false;
+let subscriptionCheckTimer=null;
 
 const $=id=>document.getElementById(id);
 const val=id=>($(id)?.value??"").trim();
@@ -357,38 +405,160 @@ function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function set(id,value){if($(id))$(id).textContent=value}
+
 function showAuth(){
  $("authPanel").hidden=false;
  $("appMain").hidden=true;
+ $("subscriptionPanel").hidden=true;
+ $("trialBanner").hidden=true;
  $("userArea").hidden=true;
 }
+
 function showApp(){
  $("authPanel").hidden=true;
+ $("subscriptionPanel").hidden=true;
  $("appMain").hidden=false;
  $("userArea").hidden=false;
  set("accountEmail",currentUser?.email||"");
 }
-function recordHTML(title,detail,amount,buttons=""){
- return `<div class="record"><div class="record-info"><strong>${safe(title)}</strong><small>${safe(detail)}</small></div>${amount!==null?`<strong>${safe(amount)}</strong>`:""}<div class="record-actions">${buttons}</div></div>`;
+
+function showSubscription(result){
+ $("authPanel").hidden=true;
+ $("appMain").hidden=true;
+ $("subscriptionPanel").hidden=false;
+ $("userArea").hidden=false;
+ $("trialBanner").hidden=true;
+
+ set("accountEmail",currentUser?.email||"");
+
+ if(result.reason==="trial_expired"){
+  set("subscriptionMessage","7 günlük ücretsiz deneme süreniz sona erdi. İşletme panelini kullanmaya devam etmek için abonelik başlatmanız gerekiyor.");
+  return;
+ }
+
+ if(result.reason==="subscription_expired"){
+  set("subscriptionMessage","Aboneliğinizin süresi sona erdi. Devam etmek için aboneliğinizi yenilemeniz gerekiyor.");
+  return;
+ }
+
+ if(result.reason==="missing"){
+  set("subscriptionMessage","Hesabınıza ait abonelik kaydı bulunamadı. Destek ile iletişime geçmeniz gerekiyor.");
+ }
 }
-function button(text,fn,id){
- return `<button class="small ${fn==="delete"?"danger":"secondary"}" onclick="${fn}('${id}')">${text}</button>`;
+
+/* ABONELİK KONTROLÜ */
+async function checkSubscription(){
+ const {data,error}=await db
+  .from("subscriptions")
+  .select("plan,status,trial_ends_at,current_period_end")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ if(!data)return {allowed:false,reason:"missing"};
+
+ const now=Date.now();
+
+ if(data.status==="trialing"){
+  const end=data.trial_ends_at
+   ?new Date(data.trial_ends_at).getTime()
+   :0;
+
+  if(end>now){
+   return {
+    allowed:true,
+    plan:"trial",
+    days:Math.ceil((end-now)/86400000),
+    endsAt:end
+   };
+  }
+
+  return {allowed:false,reason:"trial_expired"};
+ }
+
+ if(data.status==="active"){
+  const end=data.current_period_end
+   ?new Date(data.current_period_end).getTime()
+   :null;
+
+  if(end===null||end>now){
+   return {allowed:true,plan:data.plan};
+  }
+
+  return {allowed:false,reason:"subscription_expired"};
+ }
+
+ return {allowed:false,reason:"subscription_expired"};
+}
+
+async function enterAfterAuth(){
+ try{
+  const result=await checkSubscription();
+
+  if(!result.allowed){
+   showSubscription(result);
+   return;
+  }
+
+  showApp();
+
+  if(result.plan==="trial"){
+   $("trialBanner").hidden=false;
+   set("trialBannerDays",result.days);
+  }else{
+   $("trialBanner").hidden=true;
+  }
+
+  await loadAll();
+
+  /* Açık oturumda da abonelik süresini düzenli kontrol et */
+  if(subscriptionCheckTimer)clearInterval(subscriptionCheckTimer);
+
+  subscriptionCheckTimer=setInterval(async()=>{
+   if(!currentUser)return;
+
+   try{
+    const latest=await checkSubscription();
+
+    if(!latest.allowed){
+     clearInterval(subscriptionCheckTimer);
+     subscriptionCheckTimer=null;
+     showSubscription(latest);
+    }else if(latest.plan==="trial"){
+     $("trialBanner").hidden=false;
+     set("trialBannerDays",latest.days);
+    }else{
+     $("trialBanner").hidden=true;
+    }
+   }catch(error){
+    console.error("Abonelik kontrolü:",error);
+   }
+  },60000);
+
+ }catch(error){
+  console.error("Abonelik kontrolü:",error);
+  msg("Abonelik kontrolü yapılamadı: "+error.message);
+  showAuth();
+ }
 }
 
 /* OTURUM */
 async function signIn(){
  const email=val("authEmail"),password=val("authPassword");
  if(!email||!password)return msg("E-posta ve şifre gir.");
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error)return msg(error.message);
+
  currentUser=data.user;
- showApp();
- await loadAll();
+ await enterAfterAuth();
 }
 
-/* GÜNCELLENDİ: E-POSTA ONAY YÖNLENDİRMESİ */
+/* YENİ HESAP */
 async function signUp(){
  const email=val("authEmail"),password=val("authPassword");
+
  if(!email||!password)return msg("E-posta ve şifre gir.");
  if(password.length<6)return msg("Şifre en az 6 karakter olmalı.");
 
@@ -404,28 +574,45 @@ async function signUp(){
 
  if(data.session){
   currentUser=data.user;
-  showApp();
-  await loadAll();
+  await enterAfterAuth();
  }else{
-  $("authMessage").textContent="Hesap oluşturuldu. E-postana gelen onay bağlantısına tıkla. Onaydan sonra İşletme Cepte açılacak.";
+  $("authMessage").textContent="Hesap oluşturuldu. E-postana gelen onay bağlantısına tıkla. Onaydan sonra giriş yapabilirsin.";
  }
 }
 
 async function signOut(){
  const {error}=await db.auth.signOut();
  if(error)return msg(error.message);
- currentUser=null;showAuth();
+
+ if(subscriptionCheckTimer){
+  clearInterval(subscriptionCheckTimer);
+  subscriptionCheckTimer=null;
+ }
+
+ currentUser=null;
+ showAuth();
 }
 
 /* VERİ OKUMA */
 async function read(table,order="created_at"){
- const {data,error}=await db.from(table).select("*").eq("user_id",currentUser.id).order(order,{ascending:false});
- if(error){console.error(table,error);throw new Error(table+": "+error.message)}
+ const {data,error}=await db.from(table)
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order(order,{ascending:false});
+
+ if(error){
+  console.error(table,error);
+  throw new Error(table+": "+error.message);
+ }
+
  return data||[];
 }
+
 async function loadAll(){
  if(!currentUser||loading)return;
+
  loading=true;
+
  try{
   const results=await Promise.all([
    read("transactions","transaction_date"),
@@ -440,12 +627,19 @@ async function loadAll(){
    read("products"),
    read("stock_movements","movement_date")
   ]);
+
   [transactions,employees,salaryPayments,salaryAdvances,accounts,transfers,contacts,debts,debtPayments,products,stockMovements]=results;
+
   await loadSettings();
   renderAll();
- }catch(e){msg("Veriler yüklenirken hata oluştu: "+e.message)}
- finally{loading=false}
+
+ }catch(e){
+  msg("Veriler yüklenirken hata oluştu: "+e.message);
+ }finally{
+  loading=false;
+ }
 }
+
 async function refresh(table,order,assign){
  const data=await read(table,order);
  assign(data);
@@ -453,395 +647,805 @@ async function refresh(table,order,assign){
 
 /* GENEL GÖRÜNÜM */
 function renderAll(){
- renderFinance();renderEmployees();renderSalaries();renderAccounts();
- renderContacts();renderDebts();renderProducts();
+ renderFinance();
+ renderEmployees();
+ renderSalaries();
+ renderAccounts();
+ renderContacts();
+ renderDebts();
+ renderProducts();
 }
+
+function recordHTML(title,detail,amount,buttons=""){
+ return `<div class="record"><div class="record-info"><strong>${safe(title)}</strong><small>${safe(detail)}</small></div>${amount!==null?`<strong>${safe(amount)}</strong>`:""}<div class="record-actions">${buttons}</div></div>`;
+}
+
+function button(text,fn,id){
+ return `<button class="small ${fn==="delete"?"danger":"secondary"}" onclick="${fn}('${id}')">${text}</button>`;
+}
+
+/* FİNANS */
 function renderFinance(){
  const income=transactions.filter(x=>x.type==="income").reduce((s,x)=>s+Number(x.amount),0);
  const expense=transactions.filter(x=>x.type==="expense").reduce((s,x)=>s+Number(x.amount),0);
- set("income",money(income));set("expense",money(expense));
- set("profit",money(income-expense));set("count",transactions.length);
+
+ set("income",money(income));
+ set("expense",money(expense));
+ set("profit",money(income-expense));
+ set("count",transactions.length);
+
  const search=val("financeSearch").toLocaleLowerCase("tr-TR");
+
  const rows=transactions.filter(x=>{
   const match=financeFilter==="all"||x.type===financeFilter;
   const text=(x.description+" "+(x.category||"")).toLocaleLowerCase("tr-TR");
   return match&&text.includes(search);
  });
+
  $("records").innerHTML=rows.map(x=>recordHTML(
-  x.description,(x.category||"Genel")+" · "+x.transaction_date,
+  x.description,
+  (x.category||"Genel")+" · "+x.transaction_date,
   (x.type==="income"?"+":"-")+money(x.amount),
   button("Sil","deleteTransaction",x.id)
  )).join("")||'<p class="empty">Henüz finans kaydı yok.</p>';
 }
+
 async function addTransaction(e){
  e.preventDefault();
- const type=val("type"),description=val("description"),amount=num("amount");
+
+ const type=val("type");
+ const description=val("description");
+ const amount=num("amount");
+
  if(!description||amount<=0)return msg("Açıklama ve geçerli tutar gir.");
+
  const {error}=await db.from("transactions").insert({
-  user_id:currentUser.id,type,description,amount,
-  transaction_date:val("date")||today(),category:val("category")||"Genel"
+  user_id:currentUser.id,
+  type,
+  description,
+  amount,
+  transaction_date:val("date")||today(),
+  category:val("category")||"Genel"
  });
+
  if(error)return msg(error.message);
- e.target.reset();$("date").value=today();
+
+ e.target.reset();
+ $("date").value=today();
+
  await refresh("transactions","transaction_date",v=>transactions=v);
  renderFinance();
 }
+
 async function deleteTransaction(id){
  if(!confirm("Bu finans kaydını silmek istiyor musun?"))return;
- const {error}=await db.from("transactions").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("transactions")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("transactions","transaction_date",v=>transactions=v);renderFinance();
+
+ await refresh("transactions","transaction_date",v=>transactions=v);
+ renderFinance();
 }
 
 /* ÇALIŞANLAR */
 function renderEmployees(){
  set("employeeCount",employees.length);
  set("activeEmployeeCount",employees.filter(e=>e.is_active).length);
+
  $("employeeList").innerHTML=employees.map(e=>recordHTML(
-  e.name,(e.role||"Personel")+" · "+(e.is_active?"Aktif":"Pasif")+" · Maaş: "+money(e.monthly_salary),
+  e.name,
+  (e.role||"Personel")+" · "+(e.is_active?"Aktif":"Pasif")+" · Maaş: "+money(e.monthly_salary),
   null,
   button(e.is_active?"Pasifleştir":"Aktifleştir","toggleEmployee",e.id)+button("Sil","deleteEmployee",e.id)
  )).join("")||'<p class="empty">Henüz çalışan eklenmedi.</p>';
+
  ["salaryEmployee","advanceEmployee"].forEach(id=>{
   const old=$(id).value;
-  $(id).innerHTML='<option value="">Çalışan seç</option>'+employees.filter(e=>e.is_active).map(e=>`<option value="${e.id}">${safe(e.name)}</option>`).join("");
+
+  $(id).innerHTML='<option value="">Çalışan seç</option>'+
+   employees.filter(e=>e.is_active).map(e=>`<option value="${e.id}">${safe(e.name)}</option>`).join("");
+
   $(id).value=old;
  });
 }
+
 async function addEmployee(e){
  e.preventDefault();
+
  const name=val("employeeName");
  if(!name)return msg("Çalışan adı gir.");
+
  const {error}=await db.from("employees").insert({
-  user_id:currentUser.id,name,role:val("employeeRole"),phone:val("employeePhone"),
-  monthly_salary:num("employeeSalary"),start_date:val("employeeStart")||today(),is_active:true
+  user_id:currentUser.id,
+  name,
+  role:val("employeeRole"),
+  phone:val("employeePhone"),
+  monthly_salary:num("employeeSalary"),
+  start_date:val("employeeStart")||today(),
+  is_active:true
  });
+
  if(error)return msg(error.message);
+
  e.target.reset();
- await refresh("employees","created_at",v=>employees=v);renderEmployees();
+
+ await refresh("employees","created_at",v=>employees=v);
+ renderEmployees();
 }
+
 async function toggleEmployee(id){
- const emp=employees.find(x=>x.id===id);if(!emp)return;
- const {error}=await db.from("employees").update({is_active:!emp.is_active}).eq("id",id).eq("user_id",currentUser.id);
+ const emp=employees.find(x=>x.id===id);
+ if(!emp)return;
+
+ const {error}=await db.from("employees")
+  .update({is_active:!emp.is_active})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("employees","created_at",v=>employees=v);renderEmployees();
+
+ await refresh("employees","created_at",v=>employees=v);
+ renderEmployees();
 }
+
 async function deleteEmployee(id){
- if(salaryPayments.some(x=>x.employee_id===id)||salaryAdvances.some(x=>x.employee_id===id))
+ if(salaryPayments.some(x=>x.employee_id===id)||salaryAdvances.some(x=>x.employee_id===id)){
   return msg("Bu çalışanın maaş veya avans geçmişi var. Geçmiş kayıtlar varken çalışan silinemez. Pasifleştirebilirsin.");
+ }
+
  if(!confirm("Çalışan silinsin mi?"))return;
- const {error}=await db.from("employees").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("employees")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("employees","created_at",v=>employees=v);renderEmployees();
+
+ await refresh("employees","created_at",v=>employees=v);
+ renderEmployees();
 }
 
 /* MAAŞ VE AVANS */
 function renderSalaries(){
  set("salaryTotal",money(salaryPayments.reduce((s,x)=>s+Number(x.amount),0)));
  set("advanceTotal",money(salaryAdvances.reduce((s,x)=>s+Number(x.amount),0)));
+
  $("salaryList").innerHTML=salaryPayments.map(x=>{
   const emp=employees.find(e=>e.id===x.employee_id);
-  return recordHTML(emp?.name||"Çalışan","Maaş · "+x.payment_date,money(x.amount),button("Sil","deleteSalary",x.id));
+
+  return recordHTML(
+   emp?.name||"Çalışan",
+   "Maaş · "+x.payment_date,
+   money(x.amount),
+   button("Sil","deleteSalary",x.id)
+  );
  }).join("")||'<p class="empty">Maaş ödemesi yok.</p>';
+
  $("advanceList").innerHTML=salaryAdvances.map(x=>{
   const emp=employees.find(e=>e.id===x.employee_id);
-  return recordHTML(emp?.name||"Çalışan","Avans · "+x.advance_date,money(x.amount),button("Sil","deleteAdvance",x.id));
+
+  return recordHTML(
+   emp?.name||"Çalışan",
+   "Avans · "+x.advance_date,
+   money(x.amount),
+   button("Sil","deleteAdvance",x.id)
+  );
  }).join("")||'<p class="empty">Avans kaydı yok.</p>';
 }
+
 async function addSalary(e){
  e.preventDefault();
- const employee_id=val("salaryEmployee"),amount=num("salaryAmount"),payment_date=val("salaryDate")||today();
+
+ const employee_id=val("salaryEmployee");
+ const amount=num("salaryAmount");
+ const payment_date=val("salaryDate")||today();
+
  if(!employee_id||amount<=0)return msg("Çalışan ve tutar seç.");
+
  const {data,error}=await db.from("salary_payments").insert({
-  user_id:currentUser.id,employee_id,amount,payment_date,note:val("salaryNote")
+  user_id:currentUser.id,
+  employee_id,
+  amount,
+  payment_date,
+  note:val("salaryNote")
  }).select().single();
+
  if(error)return msg(error.message);
+
  const {error:txError}=await db.from("transactions").insert({
-  user_id:currentUser.id,local_id:"salary-"+data.id,type:"expense",
-  description:"Personel maaşı",amount,transaction_date:payment_date,category:"Maaş"
+  user_id:currentUser.id,
+  local_id:"salary-"+data.id,
+  type:"expense",
+  description:"Personel maaşı",
+  amount,
+  transaction_date:payment_date,
+  category:"Maaş"
  });
+
  if(txError){
   await db.from("salary_payments").delete().eq("id",data.id).eq("user_id",currentUser.id);
   return msg("Maaş kaydı finans sistemine eklenemedi: "+txError.message);
  }
- e.target.reset();$("salaryDate").value=today();
+
+ e.target.reset();
+ $("salaryDate").value=today();
+
  await refresh("salary_payments","payment_date",v=>salaryPayments=v);
  await refresh("transactions","transaction_date",v=>transactions=v);
- renderSalaries();renderFinance();msg("Maaş ödemesi kaydedildi.");
+
+ renderSalaries();
+ renderFinance();
+ msg("Maaş ödemesi kaydedildi.");
 }
+
 async function addAdvance(e){
  e.preventDefault();
- const employee_id=val("advanceEmployee"),amount=num("advanceAmount"),advance_date=val("advanceDate")||today();
+
+ const employee_id=val("advanceEmployee");
+ const amount=num("advanceAmount");
+ const advance_date=val("advanceDate")||today();
+
  if(!employee_id||amount<=0)return msg("Çalışan ve tutar seç.");
+
  const {data,error}=await db.from("salary_advances").insert({
-  user_id:currentUser.id,employee_id,amount,advance_date,note:val("advanceNote")
+  user_id:currentUser.id,
+  employee_id,
+  amount,
+  advance_date,
+  note:val("advanceNote")
  }).select().single();
+
  if(error)return msg(error.message);
+
  const {error:txError}=await db.from("transactions").insert({
-  user_id:currentUser.id,local_id:"advance-"+data.id,type:"expense",
-  description:"Personel avansı",amount,transaction_date:advance_date,category:"Avans"
+  user_id:currentUser.id,
+  local_id:"advance-"+data.id,
+  type:"expense",
+  description:"Personel avansı",
+  amount,
+  transaction_date:advance_date,
+  category:"Avans"
  });
+
  if(txError){
   await db.from("salary_advances").delete().eq("id",data.id).eq("user_id",currentUser.id);
   return msg("Avans finans sistemine eklenemedi: "+txError.message);
  }
- e.target.reset();$("advanceDate").value=today();
+
+ e.target.reset();
+ $("advanceDate").value=today();
+
  await refresh("salary_advances","advance_date",v=>salaryAdvances=v);
  await refresh("transactions","transaction_date",v=>transactions=v);
- renderSalaries();renderFinance();msg("Avans kaydedildi.");
+
+ renderSalaries();
+ renderFinance();
+ msg("Avans kaydedildi.");
 }
+
 async function deleteLinked(prefix,id){
- const {error}=await db.from("transactions").delete().eq("user_id",currentUser.id).eq("local_id",prefix+id);
+ const {error}=await db.from("transactions")
+  .delete()
+  .eq("user_id",currentUser.id)
+  .eq("local_id",prefix+id);
+
  if(error)throw error;
 }
+
 async function deleteSalary(id){
  if(!confirm("Maaş kaydı ve bağlı finans gideri silinsin mi?"))return;
- const {error}=await db.from("salary_payments").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("salary_payments")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- try{await deleteLinked("salary-",id)}catch(e){return msg("Maaş silindi ancak bağlı gider silinemedi: "+e.message)}
+
+ try{
+  await deleteLinked("salary-",id);
+ }catch(e){
+  return msg("Maaş silindi ancak bağlı gider silinemedi: "+e.message);
+ }
+
  await refresh("salary_payments","payment_date",v=>salaryPayments=v);
  await refresh("transactions","transaction_date",v=>transactions=v);
- renderSalaries();renderFinance();
+
+ renderSalaries();
+ renderFinance();
 }
+
 async function deleteAdvance(id){
  if(!confirm("Avans kaydı ve bağlı finans gideri silinsin mi?"))return;
- const {error}=await db.from("salary_advances").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("salary_advances")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- try{await deleteLinked("advance-",id)}catch(e){return msg("Avans silindi ancak bağlı gider silinemedi: "+e.message)}
+
+ try{
+  await deleteLinked("advance-",id);
+ }catch(e){
+  return msg("Avans silindi ancak bağlı gider silinemedi: "+e.message);
+ }
+
  await refresh("salary_advances","advance_date",v=>salaryAdvances=v);
  await refresh("transactions","transaction_date",v=>transactions=v);
- renderSalaries();renderFinance();
+
+ renderSalaries();
+ renderFinance();
 }
 
 /* KASA VE BANKA */
 function accountBalance(id){
- const a=accounts.find(x=>x.id===id);if(!a)return 0;
+ const a=accounts.find(x=>x.id===id);
+ if(!a)return 0;
+
  let b=Number(a.opening_balance)||0;
+
  transfers.forEach(t=>{
   if(t.from_account_id===id)b-=Number(t.amount);
   if(t.to_account_id===id)b+=Number(t.amount);
  });
+
  return b;
 }
+
 function renderAccounts(){
  $("accountList").innerHTML=accounts.map(a=>recordHTML(
-  a.name,a.account_type==="cash"?"Nakit Kasa":a.account_type==="bank"?"Banka":"Diğer",
-  money(accountBalance(a.id)),button("Sil","deleteAccount",a.id)
+  a.name,
+  a.account_type==="cash"?"Nakit Kasa":a.account_type==="bank"?"Banka":"Diğer",
+  money(accountBalance(a.id)),
+  button("Sil","deleteAccount",a.id)
  )).join("")||'<p class="empty">Henüz hesap eklenmedi.</p>';
+
  set("accountTotal",money(accounts.reduce((s,a)=>s+accountBalance(a.id),0)));
+
  ["fromAccount","toAccount"].forEach(id=>{
   const old=$(id).value;
-  $(id).innerHTML='<option value="">Hesap seç</option>'+accounts.filter(a=>a.is_active).map(a=>`<option value="${a.id}">${safe(a.name)}</option>`).join("");
+
+  $(id).innerHTML='<option value="">Hesap seç</option>'+
+   accounts.filter(a=>a.is_active).map(a=>`<option value="${a.id}">${safe(a.name)}</option>`).join("");
+
   $(id).value=old;
  });
 }
+
 async function addAccount(e){
  e.preventDefault();
- const name=val("accountName");if(!name)return msg("Hesap adı gir.");
+
+ const name=val("accountName");
+ if(!name)return msg("Hesap adı gir.");
+
  const {error}=await db.from("financial_accounts").insert({
-  user_id:currentUser.id,name,account_type:val("accountType"),
-  opening_balance:num("accountBalance"),description:val("accountDescription"),is_active:true
+  user_id:currentUser.id,
+  name,
+  account_type:val("accountType"),
+  opening_balance:num("accountBalance"),
+  description:val("accountDescription"),
+  is_active:true
  });
+
  if(error)return msg(error.message);
+
  e.target.reset();
- await refresh("financial_accounts","created_at",v=>accounts=v);renderAccounts();
+
+ await refresh("financial_accounts","created_at",v=>accounts=v);
+ renderAccounts();
 }
+
 async function deleteAccount(id){
- if(transfers.some(t=>t.from_account_id===id||t.to_account_id===id))
+ if(transfers.some(t=>t.from_account_id===id||t.to_account_id===id)){
   return msg("Bu hesapta transfer geçmişi var. Transfer geçmişi olan hesap silinemez.");
+ }
+
  if(!confirm("Hesap silinsin mi?"))return;
- const {error}=await db.from("financial_accounts").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("financial_accounts")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("financial_accounts","created_at",v=>accounts=v);renderAccounts();
+
+ await refresh("financial_accounts","created_at",v=>accounts=v);
+ renderAccounts();
 }
+
 async function addTransfer(e){
  e.preventDefault();
- const from=val("fromAccount"),to=val("toAccount"),amount=num("transferAmount");
- if(!from||!to||from===to||amount<=0)return msg("İki farklı hesap ve geçerli tutar seç.");
- if(accountBalance(from)<amount)return msg("Kaynak hesapta yeterli bakiye yok.");
+
+ const from=val("fromAccount");
+ const to=val("toAccount");
+ const amount=num("transferAmount");
+
+ if(!from||!to||from===to||amount<=0){
+  return msg("İki farklı hesap ve geçerli tutar seç.");
+ }
+
+ if(accountBalance(from)<amount){
+  return msg("Kaynak hesapta yeterli bakiye yok.");
+ }
+
  const {error}=await db.from("account_transfers").insert({
-  user_id:currentUser.id,from_account_id:from,to_account_id:to,amount,
+  user_id:currentUser.id,
+  from_account_id:from,
+  to_account_id:to,
+  amount,
   transfer_date:val("transferDate")||today(),
   description:val("transferDescription")||"Hesaplar arası transfer"
  });
+
  if(error)return msg(error.message);
- e.target.reset();$("transferDate").value=today();
- await refresh("account_transfers","transfer_date",v=>transfers=v);renderAccounts();
+
+ e.target.reset();
+ $("transferDate").value=today();
+
+ await refresh("account_transfers","transfer_date",v=>transfers=v);
+ renderAccounts();
 }
 
 /* CARİLER */
 function renderContacts(){
  $("contactList").innerHTML=contacts.map(c=>recordHTML(
-  c.name,(c.party_type==="customer"?"Müşteri":c.party_type==="supplier"?"Tedarikçi":"Müşteri ve Tedarikçi")+" · "+(c.phone||"Telefon yok"),
-  null,button("Sil","deleteContact",c.id)
+  c.name,
+  (c.party_type==="customer"?"Müşteri":c.party_type==="supplier"?"Tedarikçi":"Müşteri ve Tedarikçi")+" · "+(c.phone||"Telefon yok"),
+  null,
+  button("Sil","deleteContact",c.id)
  )).join("")||'<p class="empty">Henüz cari kaydı yok.</p>';
+
  const old=$("debtContact").value;
- $("debtContact").innerHTML='<option value="">Cari seç</option>'+contacts.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+
+ $("debtContact").innerHTML='<option value="">Cari seç</option>'+
+  contacts.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+
  $("debtContact").value=old;
 }
+
 async function addContact(e){
  e.preventDefault();
- const name=val("contactName");if(!name)return msg("Cari adı gir.");
+
+ const name=val("contactName");
+ if(!name)return msg("Cari adı gir.");
+
  const {error}=await db.from("business_contacts").insert({
-  user_id:currentUser.id,party_type:val("contactType"),name,
-  phone:val("contactPhone"),email:val("contactEmail"),address:val("contactAddress"),
-  tax_number:val("contactTax"),notes:val("contactNotes")
+  user_id:currentUser.id,
+  party_type:val("contactType"),
+  name,
+  phone:val("contactPhone"),
+  email:val("contactEmail"),
+  address:val("contactAddress"),
+  tax_number:val("contactTax"),
+  notes:val("contactNotes")
  });
+
  if(error)return msg(error.message);
+
  e.target.reset();
+
  await refresh("business_contacts","created_at",v=>contacts=v);
  renderContacts();
 }
+
 async function deleteContact(id){
- if(debts.some(d=>d.contact_id===id))return msg("Bu cariye bağlı borç/alacak kaydı var. Önce bu kayıtları kontrol et.");
+ if(debts.some(d=>d.contact_id===id)){
+  return msg("Bu cariye bağlı borç/alacak kaydı var. Önce bu kayıtları kontrol et.");
+ }
+
  if(!confirm("Cari kaydı silinsin mi?"))return;
- const {error}=await db.from("business_contacts").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("business_contacts")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("business_contacts","created_at",v=>contacts=v);renderContacts();
+
+ await refresh("business_contacts","created_at",v=>contacts=v);
+ renderContacts();
 }
 
 /* BORÇ VE ALACAK */
-function remaining(d){return Math.max(0,Number(d.amount)-Number(d.paid_amount||0))}
+function remaining(d){
+ return Math.max(0,Number(d.amount)-Number(d.paid_amount||0));
+}
+
 function renderDebts(){
- const rec=debts.filter(d=>d.debt_type==="receivable").reduce((s,d)=>s+remaining(d),0);
- const pay=debts.filter(d=>d.debt_type==="payable").reduce((s,d)=>s+remaining(d),0);
- set("receivableTotal",money(rec));set("payableTotal",money(pay));
+ const rec=debts.filter(d=>d.debt_type==="receivable")
+  .reduce((s,d)=>s+remaining(d),0);
+
+ const pay=debts.filter(d=>d.debt_type==="payable")
+  .reduce((s,d)=>s+remaining(d),0);
+
+ set("receivableTotal",money(rec));
+ set("payableTotal",money(pay));
  set("openDebtCount",debts.filter(d=>remaining(d)>0).length);
+
  $("debtList").innerHTML=debts.map(d=>{
   const c=contacts.find(x=>x.id===d.contact_id);
-  const detail=(d.debt_type==="receivable"?"Alacağım var":"Borçluyum")+" · "+(c?.name||"Cari belirtilmedi")+" · Vade: "+(d.due_date||"Yok")+" · Ödenen: "+money(d.paid_amount)+" · Kalan: "+money(remaining(d));
-  return recordHTML(d.description,detail,money(d.amount),
-   button("Ödeme","payDebt",d.id)+button("Sil","deleteDebt",d.id));
+
+  const detail=
+   (d.debt_type==="receivable"?"Alacağım var":"Borçluyum")+
+   " · "+(c?.name||"Cari belirtilmedi")+
+   " · Vade: "+(d.due_date||"Yok")+
+   " · Ödenen: "+money(d.paid_amount)+
+   " · Kalan: "+money(remaining(d));
+
+  return recordHTML(
+   d.description,
+   detail,
+   money(d.amount),
+   button("Ödeme","payDebt",d.id)+button("Sil","deleteDebt",d.id)
+  );
  }).join("")||'<p class="empty">Borç veya alacak kaydı yok.</p>';
 }
+
 async function addDebt(e){
  e.preventDefault();
- const amount=num("debtAmount"),description=val("debtDescription");
+
+ const amount=num("debtAmount");
+ const description=val("debtDescription");
+
  if(!description||amount<=0)return msg("Açıklama ve tutar gir.");
+
  const {error}=await db.from("business_debts").insert({
-  user_id:currentUser.id,contact_id:val("debtContact")||null,
-  debt_type:val("debtType"),description,amount,paid_amount:0,
-  transaction_date:val("debtDate")||today(),due_date:val("debtDueDate")||null,status:"open"
+  user_id:currentUser.id,
+  contact_id:val("debtContact")||null,
+  debt_type:val("debtType"),
+  description,
+  amount,
+  paid_amount:0,
+  transaction_date:val("debtDate")||today(),
+  due_date:val("debtDueDate")||null,
+  status:"open"
  });
+
  if(error)return msg(error.message);
- e.target.reset();$("debtDate").value=today();
- await refresh("business_debts","transaction_date",v=>debts=v);renderDebts();
+
+ e.target.reset();
+ $("debtDate").value=today();
+
+ await refresh("business_debts","transaction_date",v=>debts=v);
+ renderDebts();
 }
+
 async function payDebt(id){
- const d=debts.find(x=>x.id===id);if(!d)return;
- const left=remaining(d);if(left<=0)return msg("Bu kayıt tamamen kapatılmış.");
+ const d=debts.find(x=>x.id===id);
+ if(!d)return;
+
+ const left=remaining(d);
+ if(left<=0)return msg("Bu kayıt tamamen kapatılmış.");
+
  const answer=prompt("Ödeme tutarı. Kalan: "+money(left));
  if(answer===null)return;
+
  const amount=Number(answer.replace(",","."));
- if(!Number.isFinite(amount)||amount<=0||amount>left)return msg("Geçersiz ödeme tutarı.");
+
+ if(!Number.isFinite(amount)||amount<=0||amount>left){
+  return msg("Geçersiz ödeme tutarı.");
+ }
+
  const date=prompt("Ödeme tarihi (YYYY-AA-GG):",today());
  if(date===null)return;
+
  const {data,error}=await db.from("debt_payments").insert({
-  user_id:currentUser.id,debt_id:id,amount,payment_date:date||today(),note:""
+  user_id:currentUser.id,
+  debt_id:id,
+  amount,
+  payment_date:date||today(),
+  note:""
  }).select().single();
+
  if(error)return msg(error.message);
+
  const paid=Number(d.paid_amount||0)+amount;
- const {error:updateError}=await db.from("business_debts").update({
-  paid_amount:paid,status:paid>=Number(d.amount)?"paid":"partial"
- }).eq("id",id).eq("user_id",currentUser.id);
+
+ const {error:updateError}=await db.from("business_debts")
+  .update({
+   paid_amount:paid,
+   status:paid>=Number(d.amount)?"paid":"partial"
+  })
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(updateError){
   await db.from("debt_payments").delete().eq("id",data.id).eq("user_id",currentUser.id);
   return msg("Ödeme güncellenemedi: "+updateError.message);
  }
+
  await refresh("business_debts","transaction_date",v=>debts=v);
  await refresh("debt_payments","payment_date",v=>debtPayments=v);
- renderDebts();msg("Ödeme kaydedildi.");
+
+ renderDebts();
+ msg("Ödeme kaydedildi.");
 }
+
 async function deleteDebt(id){
  const has=debtPayments.some(x=>x.debt_id===id);
+
  if(!confirm(has?"Bu borç/alacak ve ödeme geçmişi silinsin mi?":"Bu borç/alacak silinsin mi?"))return;
+
  if(has){
-  const {error}=await db.from("debt_payments").delete().eq("debt_id",id).eq("user_id",currentUser.id);
+  const {error}=await db.from("debt_payments")
+   .delete()
+   .eq("debt_id",id)
+   .eq("user_id",currentUser.id);
+
   if(error)return msg(error.message);
  }
- const {error}=await db.from("business_debts").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("business_debts")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
+
  await refresh("business_debts","transaction_date",v=>debts=v);
  await refresh("debt_payments","payment_date",v=>debtPayments=v);
+
  renderDebts();
 }
 
 /* ÜRÜN VE STOK */
 function renderProducts(){
  set("productCount",products.filter(p=>p.is_active).length);
- set("lowStockCount",products.filter(p=>p.is_active&&Number(p.stock_quantity)<=Number(p.critical_stock)).length);
+
+ set("lowStockCount",products.filter(p=>
+  p.is_active&&Number(p.stock_quantity)<=Number(p.critical_stock)
+ ).length);
+
  $("productList").innerHTML=products.filter(p=>p.is_active).map(p=>recordHTML(
-  p.name,(p.category||"Genel")+" · Stok: "+p.stock_quantity+" "+p.unit+" · Kritik: "+p.critical_stock,
+  p.name,
+  (p.category||"Genel")+" · Stok: "+p.stock_quantity+" "+p.unit+" · Kritik: "+p.critical_stock,
   "Alış "+money(p.purchase_price)+" / Satış "+money(p.sale_price),
   button("Pasifleştir","deleteProduct",p.id)
  )).join("")||'<p class="empty">Henüz ürün eklenmedi.</p>';
+
  const old=$("stockProduct").value;
- $("stockProduct").innerHTML='<option value="">Ürün seç</option>'+products.filter(p=>p.is_active).map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join("");
+
+ $("stockProduct").innerHTML='<option value="">Ürün seç</option>'+
+  products.filter(p=>p.is_active).map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join("");
+
  $("stockProduct").value=old;
 }
+
 async function addProduct(e){
  e.preventDefault();
- const name=val("productName");if(!name)return msg("Ürün adı gir.");
+
+ const name=val("productName");
+ if(!name)return msg("Ürün adı gir.");
+
  const quantity=num("stockQuantity");
+
  const {data,error}=await db.from("products").insert({
-  user_id:currentUser.id,name,barcode:val("productBarcode"),category:val("productCategory"),
-  purchase_price:num("purchasePrice"),sale_price:num("salePrice"),
-  stock_quantity:quantity,critical_stock:num("criticalStock"),
-  unit:val("productUnit")||"adet",description:val("productDescription"),is_active:true
+  user_id:currentUser.id,
+  name,
+  barcode:val("productBarcode"),
+  category:val("productCategory"),
+  purchase_price:num("purchasePrice"),
+  sale_price:num("salePrice"),
+  stock_quantity:quantity,
+  critical_stock:num("criticalStock"),
+  unit:val("productUnit")||"adet",
+  description:val("productDescription"),
+  is_active:true
  }).select().single();
+
  if(error)return msg(error.message);
+
  if(quantity>0){
   const {error:moveError}=await db.from("stock_movements").insert({
-   user_id:currentUser.id,product_id:data.id,movement_type:"entry",
-   quantity,movement_date:today(),description:"İlk stok girişi"
+   user_id:currentUser.id,
+   product_id:data.id,
+   movement_type:"entry",
+   quantity,
+   movement_date:today(),
+   description:"İlk stok girişi"
   });
+
   if(moveError){
    msg("Ürün eklendi ancak ilk stok hareketi kaydedilemedi: "+moveError.message);
   }
  }
- e.target.reset();$("stockQuantity").value=0;$("criticalStock").value=0;
+
+ e.target.reset();
+ $("stockQuantity").value=0;
+ $("criticalStock").value=0;
+
  await refresh("products","created_at",v=>products=v);
  await refresh("stock_movements","movement_date",v=>stockMovements=v);
+
  renderProducts();
 }
+
 async function deleteProduct(id){
  if(!confirm("Ürün pasifleştirilsin mi? Geçmiş stok kayıtları korunacak."))return;
- const {error}=await db.from("products").update({is_active:false}).eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("products")
+  .update({is_active:false})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return msg(error.message);
- await refresh("products","created_at",v=>products=v);renderProducts();
+
+ await refresh("products","created_at",v=>products=v);
+ renderProducts();
 }
+
 async function addStockMovement(e){
  e.preventDefault();
- const id=val("stockProduct"),type=val("stockMovementType"),quantity=num("stockMovementQuantity");
+
+ const id=val("stockProduct");
+ const type=val("stockMovementType");
+ const quantity=num("stockMovementQuantity");
+
  const p=products.find(x=>x.id===id);
+
  if(!p)return msg("Ürün seç.");
  if(quantity<=0)return msg("Geçerli miktar gir.");
+
  let next=Number(p.stock_quantity)||0;
+
  if(type==="entry")next+=quantity;
  if(type==="exit")next-=quantity;
  if(type==="adjustment")next=quantity;
+
  if(next<0)return msg("Stokta yeterli ürün yok.");
- const {error:updateError}=await db.from("products").update({stock_quantity:next}).eq("id",id).eq("user_id",currentUser.id);
+
+ const {error:updateError}=await db.from("products")
+  .update({stock_quantity:next})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(updateError)return msg(updateError.message);
+
  const {error:moveError}=await db.from("stock_movements").insert({
-  user_id:currentUser.id,product_id:id,movement_type:type,quantity,
-  movement_date:val("stockMovementDate")||today(),description:val("stockMovementDescription")
+  user_id:currentUser.id,
+  product_id:id,
+  movement_type:type,
+  quantity,
+  movement_date:val("stockMovementDate")||today(),
+  description:val("stockMovementDescription")
  });
+
  if(moveError){
-  await db.from("products").update({stock_quantity:p.stock_quantity}).eq("id",id).eq("user_id",currentUser.id);
+  await db.from("products")
+   .update({stock_quantity:p.stock_quantity})
+   .eq("id",id)
+   .eq("user_id",currentUser.id);
+
   return msg("Stok hareketi kaydedilemedi: "+moveError.message);
  }
- e.target.reset();$("stockMovementDate").value=today();
+
+ e.target.reset();
+ $("stockMovementDate").value=today();
+
  await refresh("products","created_at",v=>products=v);
  await refresh("stock_movements","movement_date",v=>stockMovements=v);
- renderProducts();msg("Stok güncellendi.");
+
+ renderProducts();
+ msg("Stok güncellendi.");
 }
 
 /* İŞLETME AYARLARI */
 async function loadSettings(){
- const {data,error}=await db.from("business_settings").select("*").eq("user_id",currentUser.id).maybeSingle();
+ const {data,error}=await db.from("business_settings")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
  if(error)throw new Error("İşletme ayarları: "+error.message);
+
  if(!data)return;
+
  $("businessName").value=data.business_name||"";
  $("ownerName").value=data.owner_name||"";
  $("businessPhone").value=data.phone||"";
@@ -849,18 +1453,32 @@ async function loadSettings(){
  $("businessAddress").value=data.address||"";
  $("businessTax").value=data.tax_number||"";
  $("businessCurrency").value=data.currency||"TRY";
+
  currency=data.currency||"TRY";
 }
+
 async function saveSettings(e){
  e.preventDefault();
+
  const chosen=val("businessCurrency")||"TRY";
+
  const {error}=await db.from("business_settings").upsert({
-  user_id:currentUser.id,business_name:val("businessName"),owner_name:val("ownerName"),
-  phone:val("businessPhone"),email:val("businessEmail"),address:val("businessAddress"),
-  tax_number:val("businessTax"),currency:chosen,updated_at:new Date().toISOString()
+  user_id:currentUser.id,
+  business_name:val("businessName"),
+  owner_name:val("ownerName"),
+  phone:val("businessPhone"),
+  email:val("businessEmail"),
+  address:val("businessAddress"),
+  tax_number:val("businessTax"),
+  currency:chosen,
+  updated_at:new Date().toISOString()
  },{onConflict:"user_id"});
+
  if(error)return msg(error.message);
- currency=chosen;renderAll();msg("İşletme bilgileri kaydedildi.");
+
+ currency=chosen;
+ renderAll();
+ msg("İşletme bilgileri kaydedildi.");
 }
 
 /* NAVİGASYON */
@@ -869,7 +1487,9 @@ function setupNavigation(){
   btn.addEventListener("click",()=>{
    document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+
    btn.classList.add("active");
+
    const target=$(btn.dataset.page+"Page");
    if(target)target.classList.add("active");
   });
@@ -880,6 +1500,7 @@ function setupNavigation(){
 $("signInBtn").addEventListener("click",signIn);
 $("signUpBtn").addEventListener("click",signUp);
 $("signOutBtn").addEventListener("click",signOut);
+
 $("entryForm").addEventListener("submit",addTransaction);
 $("employeeForm").addEventListener("submit",addEmployee);
 $("salaryForm").addEventListener("submit",addSalary);
@@ -893,15 +1514,20 @@ $("stockForm").addEventListener("submit",addStockMovement);
 $("settingsForm").addEventListener("submit",saveSettings);
 
 $("financeSearch").addEventListener("input",renderFinance);
+
 document.querySelectorAll("[data-filter]").forEach(btn=>{
  btn.addEventListener("click",()=>{
   financeFilter=btn.dataset.filter;
+
   document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));
-  btn.classList.add("active");renderFinance();
+
+  btn.classList.add("active");
+  renderFinance();
  });
 });
 
 setupNavigation();
+
 $("date").value=today();
 $("salaryDate").value=today();
 $("advanceDate").value=today();
@@ -924,14 +1550,33 @@ window.deleteProduct=deleteProduct;
 /* OTURUM KONTROLÜ */
 async function start(){
  const {data,error}=await db.auth.getSession();
- if(error){msg(error.message);showAuth();return}
+
+ if(error){
+  msg(error.message);
+  showAuth();
+  return;
+ }
+
  if(data.session){
-  currentUser=data.session.user;showApp();await loadAll();
- }else showAuth();
+  currentUser=data.session.user;
+  await enterAfterAuth();
+ }else{
+  showAuth();
+ }
 }
+
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){currentUser=null;showAuth()}
+ if(event==="SIGNED_OUT"){
+  if(subscriptionCheckTimer){
+   clearInterval(subscriptionCheckTimer);
+   subscriptionCheckTimer=null;
+  }
+
+  currentUser=null;
+  showAuth();
+ }
 });
+
 start();
 </script>
 </body>
